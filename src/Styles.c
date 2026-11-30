@@ -28,6 +28,7 @@
 #include <stdio.h>
 #include "scintilla.h"
 #include "scilexer.h"
+#include "Lexilla.h"
 #include "notepad2.h"
 #include "edit.h"
 #include "styles.h"
@@ -2830,7 +2831,6 @@ void Style_SetLexer(HWND hwnd,PEDITLEXER pLexNew)
   int rgb;
   int iValue;
   int iIdx;
-  int iStyleBits;
   WCHAR wchCaretStyle[64] = L"";
 
   // Select default if NULL is specified
@@ -2838,10 +2838,17 @@ void Style_SetLexer(HWND hwnd,PEDITLEXER pLexNew)
     pLexNew = pLexArray[iDefaultLexer];
 
   // Lexer
-  SendMessage(hwnd,SCI_SETLEXER,pLexNew->iLexer,0);
-
-  iStyleBits = (int)SendMessage(hwnd,SCI_GETSTYLEBITSNEEDED,0,0);
-  SendMessage(hwnd,SCI_SETSTYLEBITS,(WPARAM)iStyleBits,0);
+  if (pLexNew->iLexer == SCLEX_NULL) {
+    SendMessage(hwnd,SCI_SETILEXER,0,0);
+  } else {
+    const char *pszLexerName = LexerNameFromID(pLexNew->iLexer);
+    if (pszLexerName) {
+      ILexer5 *pLexer = CreateLexer(pszLexerName);
+      SendMessage(hwnd,SCI_SETILEXER,0,(LPARAM)pLexer);
+    } else {
+      SendMessage(hwnd,SCI_SETILEXER,0,0);
+    }
+  }
 
   if (pLexNew->iLexer == SCLEX_XML)
     SendMessage(hwnd,SCI_SETPROPERTY,(WPARAM)"lexer.xml.allow.scripts",(LPARAM)"1");

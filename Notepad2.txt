@@ -5,7 +5,7 @@
 =   Notepad2 - light-weight Scintilla-based text editor for Windows   =
 =                                                                     =
 =                                                                     =
-=                                                   Notepad2 4.2.26   =
+=                                                   Notepad2 4.3.0   =
 =                                      (c) Florian Balmer 2004-2026   =
 =                                       http://www.flos-freeware.ch   =
 =                                                                     =
@@ -21,6 +21,8 @@ Description
   on NT-based versions of Windows.
   This build is compiled solely with Visual Studio 2026
   (v145 platform toolset, MSVC 19.52.37029).
+  It uses Scintilla 5.6.9 and Lexilla 5.5.5, with the custom
+  AutoHotkey lexer retained.
 
 
 Features
@@ -37,6 +39,17 @@ Features
   - Support for Unicode, UTF-8, Unix and Mac text files
   - Open shell links
   - Mostly adjustable
+
+
+New in Version 4.3.0 (unreleased)
+
+  - Upgraded Scintilla to 5.6.9.
+  - Migrated the lexer system to the Lexilla 5.5.5 static library.
+  - Retained the custom AutoHotkey lexer.
+  - Updated the build toolchain to Visual Studio 2026, v145, and C++17.
+  - Fixed the About dialog compiler and copyright information.
+  - Updated copyright and build documentation to 2026.
+  - Added AMD64 installer support with Inno Setup 6.
 
 
 New in Version 4.2.25 (released May 06, 2011)

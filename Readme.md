@@ -50,3 +50,4 @@
 * <kbd>Ctrl+Shift+Enter</kbd>  New line with toggled auto indent option.
 
 Notepad2-mod is built solely with Visual Studio 2026 (v145, MSVC 19.52.37029).
+The editing component is Scintilla 5.6.9 with Lexilla 5.5.5 lexers.
