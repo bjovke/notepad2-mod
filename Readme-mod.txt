@@ -1,6 +1,9 @@
 This version of Notepad2 has been modified from Florian Balmer's original
 version using patches by Kai Liu and others.
 
+This build is compiled solely with Visual Studio 2026
+(v145 platform toolset, MSVC 19.52.37029).
+
 Notable changes:
 * Code folding
 * Support for bookmarks

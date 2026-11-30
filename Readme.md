@@ -49,4 +49,4 @@
 * <kbd>Ctrl+Alt+Shift+F2</kbd> Expand selection to previous match.
 * <kbd>Ctrl+Shift+Enter</kbd>  New line with toggled auto indent option.
 
-You can use MSVC 2017 to build Notepad2-mod.
+Notepad2-mod is built solely with Visual Studio 2026 (v145, MSVC 19.52.37029).
