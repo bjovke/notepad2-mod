@@ -3,8 +3,8 @@ rem ****************************************************************************
 rem *
 rem * Notepad2-mod
 rem *
-rem * build_vs2015.bat
-rem *   Batch file used to build Notepad2 with MSVC2015
+rem * build_vs2026.bat
+rem *   Batch file used to build Notepad2 with MSVC2026
 rem *
 rem * See License.txt for details about distribution and modification.
 rem *
@@ -100,7 +100,7 @@ IF "%~3" == "" (
 
 :START
 CALL :SubVSPath
-IF NOT EXIST "%VS_PATH%" CALL :SUBMSG "ERROR" "Visual Studio 2017 NOT FOUND!"
+IF NOT EXIST "%VS_PATH%" CALL :SUBMSG "ERROR" "Visual Studio 2026 NOT FOUND!"
 
 IF /I "%ARCH%" == "x64" GOTO x64
 IF /I "%ARCH%" == "x86" GOTO x86
@@ -121,20 +121,20 @@ IF /I "%CONFIG%" == "all" (CALL :SUBMSVC %BUILDTYPE% Debug x64 && CALL :SUBMSVC 
 
 
 :END
-TITLE Building Notepad2-mod with MSVC2015 - Finished!
+TITLE Building Notepad2-mod with MSVC2026 - Finished!
 ENDLOCAL
 EXIT /B
 
 
 :SubVSPath
 rem Check the building environment
-FOR /f "delims=" %%A IN ('"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -property installationPath -latest -requires Microsoft.Component.MSBuild Microsoft.VisualStudio.Component.VC.ATLMFC Microsoft.VisualStudio.Component.VC.Tools.x86.x64') DO SET "VS_PATH=%%A"
+FOR /f "delims=" %%A IN ('"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -prerelease -property installationPath -requires Microsoft.Component.MSBuild Microsoft.VisualStudio.Component.VC.Tools.x86.x64') DO SET "VS_PATH=%%A"
 EXIT /B
 
 
 :SUBMSVC
 ECHO.
-TITLE Building Notepad2-mod with MSVC2015 - %~1 "%~2|%~3"...
+TITLE Building Notepad2-mod with MSVC2026 - %~1 "%~2|%~3"...
 "MSBuild.exe" /nologo Notepad2.sln /t:%~1 /p:Configuration=%~2;Platform=%~3^
  /consoleloggerparameters:Verbosity=minimal /maxcpucount /nodeReuse:true
 IF %ERRORLEVEL% NEQ 0 CALL :SUBMSG "ERROR" "Compilation failed!"

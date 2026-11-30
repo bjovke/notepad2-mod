@@ -10,19 +10,19 @@
 ; Inno Setup: http://www.jrsoftware.org/isdl.php
 
 
-#define VS2017
+#define VS2026
 
 ; Preprocessor related stuff
 #if VER < EncodeVer(5,5,9)
   #error Update your Inno Setup version (5.5.9 or newer)
 #endif
 
-#if !defined(VS2017)
-  #error You need to define the compiler used; VS2017
+#if !defined(VS2026)
+  #error You need to define the compiler used; VS2026
 #endif
 
-#if defined(VS2017)
-  #define compiler "VS2017"
+#if defined(VS2026)
+  #define compiler "VS2026"
 #endif
 
 #define bindir "..\bin\" + compiler
@@ -60,7 +60,7 @@ AppContact=https://github.com/XhmikosR/notepad2-mod
 AppCopyright={#app_copyright}
 VersionInfoVersion={#app_version}
 UninstallDisplayIcon={app}\Notepad2.exe
-#if defined(VS2017)
+#if defined(VS2026)
 UninstallDisplayName={#app_name} {#app_version}
 #else
 UninstallDisplayName={#app_name} {#app_version} ({#compiler})
@@ -68,13 +68,12 @@ UninstallDisplayName={#app_name} {#app_version} ({#compiler})
 DefaultDirName={pf}\Notepad2
 LicenseFile=license.txt
 OutputDir=.
-#if defined(VS2017)
+#if defined(VS2026)
 OutputBaseFilename={#app_name}.{#app_version}
 #else
 OutputBaseFilename={#app_name}.{#app_version}_{#compiler}
 #endif
 SetupIconFile=Setup.ico
-WizardImageFile=compiler:WizModernImage-IS.bmp
 WizardSmallImageFile=WizardSmallImageFile.bmp
 Compression=lzma2/max
 InternalCompressLevel=max
@@ -87,7 +86,7 @@ DisableProgramGroupPage=yes
 DisableReadyPage=yes
 DisableWelcomePage=yes
 AllowCancelDuringInstall=no
-MinVersion=5.1sp3
+MinVersion=6.1
 ArchitecturesAllowed=x86 x64
 ArchitecturesInstallIn64BitMode=x64
 #ifexist "..\signinfo.txt"
