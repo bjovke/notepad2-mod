@@ -49,7 +49,7 @@ KEYWORDLIST KeyWords_NULL = {
 "", "", "", "", "", "", "", "", "" };
 
 
-EDITLEXER lexDefault = { SCLEX_NULL, 63000, L"Default Text", L"txt; text; wtx; log; asc; doc", L"", &KeyWords_NULL, {
+EDITLEXER lexDefault = { SCLEX_NULL, 63000, L"Default Text", L"txt; text; wtx; log; doc", L"", &KeyWords_NULL, {
                 /*  0 */ { STYLE_DEFAULT, 63100, L"Default Style", L"font:Default; size:10", L"" },
                 /*  1 */ { STYLE_LINENUMBER, 63101, L"Margins and Line Numbers", L"size:-2; fore:#FF0000", L"" },
                 /*  2 */ { STYLE_BRACELIGHT, 63102, L"Matching Braces", L"size:+1; bold; fore:#FF0000", L"" },
@@ -2518,6 +2518,465 @@ EDITLEXER lexCOFFEESCRIPT = { SCLEX_COFFEESCRIPT, 63362, L"Coffeescript", L"coff
                        { -1, 00000, L"", L"", L"" } } };
 
 
+KEYWORDLIST KeyWords_MAXIMA = {
+ "", "", "", "", "", "", "", "", "" };
+
+EDITLEXER lexMAXIMA = { SCLEX_MAXIMA, 63371, L"Maxima", L"mac; maxima; wxm; wxmx; dem", L"", &KeyWords_MAXIMA, {
+                       { STYLE_DEFAULT, 63126, L"Default", L"", L"" },
+                       { SCE_MAXIMA_COMMENT, 63127, L"Comment", L"fore:#646464", L"" },
+                       { SCE_MAXIMA_NUMBER, 63130, L"Number", L"fore:#0000FF", L"" },
+                       { SCE_MAXIMA_STRING, 63131, L"String", L"fore:#008000", L"" },
+                       { SCE_MAXIMA_COMMAND, 63128, L"Command", L"bold; fore:#0A246A", L"" },
+                       { SCE_MAXIMA_VARIABLE, 63129, L"Variable", L"fore:#800080", L"" },
+                       { MULTI_STYLE(SCE_MAXIMA_OPERATOR,SCE_MAXIMA_COMMANDENDING,0,0), 63132, L"Operator", L"fore:#000000", L"" },
+                       { SCE_MAXIMA_UNKNOWN, 63126, L"Unknown", L"fore:#C80000", L"" },
+                       { -1, 00000, L"", L"", L"" } } };
+
+
+KEYWORDLIST KeyWords_STATA = {
+ "if else foreach forvalues while for in by bys quietly noisily capture program define end return scalar matrix local global tempvar tempfile preserve restore generate replace drop sort summarize sum tabulate tab regress",
+ "byte int long float double string str1 str2 str3 str10 str20 str30 strL",
+ "", "", "", "", "", "", "" };
+
+EDITLEXER lexSTATA = { SCLEX_STATA, 63372, L"Stata", L"do; ado; mata", L"", &KeyWords_STATA, {
+                       { STYLE_DEFAULT, 63126, L"Default", L"", L"" },
+                       { MULTI_STYLE(SCE_STATA_COMMENT,SCE_STATA_COMMENTLINE,SCE_STATA_COMMENTBLOCK,0), 63127, L"Comment", L"fore:#646464", L"" },
+                       { SCE_STATA_NUMBER, 63130, L"Number", L"fore:#0000FF", L"" },
+                       { SCE_STATA_OPERATOR, 63132, L"Operator", L"fore:#000000", L"" },
+                       { SCE_STATA_IDENTIFIER, 63129, L"Identifier", L"", L"" },
+                       { SCE_STATA_STRING, 63131, L"String", L"fore:#008000", L"" },
+                       { SCE_STATA_TYPE, 63128, L"Type", L"bold; fore:#800080", L"" },
+                       { SCE_STATA_WORD, 63128, L"Keyword", L"bold; fore:#0A246A", L"" },
+                       { SCE_STATA_GLOBAL_MACRO, 63129, L"Global Macro", L"bold; fore:#C80000", L"" },
+                       { SCE_STATA_MACRO, 63129, L"Macro", L"fore:#FF8000", L"" },
+                       { -1, 00000, L"", L"", L"" } } };
+
+
+KEYWORDLIST KeyWords_SAS = {
+ "data proc run quit set merge by if then else do end until while output input cards datalines",
+ "char varchar numeric date datetime time",
+ "%let %macro %mend",
+ "data do until do while",
+ "sysfunc symget symput",
+ "select when otherwise",
+ "", "", "" };
+
+EDITLEXER lexSAS = { SCLEX_SAS, 63373, L"SAS", L"sas", L"", &KeyWords_SAS, {
+                       { STYLE_DEFAULT, 63126, L"Default", L"", L"" },
+                       { MULTI_STYLE(SCE_SAS_COMMENT,SCE_SAS_COMMENTLINE,SCE_SAS_COMMENTBLOCK,0), 63127, L"Comment", L"fore:#646464", L"" },
+                       { SCE_SAS_NUMBER, 63130, L"Number", L"fore:#0000FF", L"" },
+                       { SCE_SAS_OPERATOR, 63132, L"Operator", L"fore:#000000", L"" },
+                       { SCE_SAS_IDENTIFIER, 63129, L"Identifier", L"", L"" },
+                       { SCE_SAS_STRING, 63131, L"String", L"fore:#008000", L"" },
+                       { SCE_SAS_TYPE, 63128, L"Type", L"bold; fore:#800080", L"" },
+                       { SCE_SAS_WORD, 63128, L"Keyword", L"bold; fore:#0A246A", L"" },
+                       { SCE_SAS_GLOBAL_MACRO, 63129, L"Global Macro", L"bold; fore:#C80000", L"" },
+                       { SCE_SAS_MACRO, 63129, L"Macro", L"fore:#FF8000", L"" },
+                       { SCE_SAS_MACRO_KEYWORD, 63128, L"Macro Keyword", L"bold; fore:#800080", L"" },
+                       { SCE_SAS_BLOCK_KEYWORD, 63128, L"Block Keyword", L"bold; fore:#0A246A", L"" },
+                       { SCE_SAS_MACRO_FUNCTION, 63133, L"Macro Function", L"fore:#FF8000", L"" },
+                       { SCE_SAS_STATEMENT, 63128, L"Statement", L"bold; fore:#0A246A", L"" },
+                       { -1, 00000, L"", L"", L"" } } };
+
+
+KEYWORDLIST KeyWords_NIM = {
+ "addr and as asm bind block break case const continue converter discard distinct do elif else end enum except export finally for from func generic if import include interface iterator let macro method mixin mod nil not notin object of or out proc ptr raise ref return shl shr static template try tuple type using var when while xor yield",
+ "", "", "", "", "", "", "", "" };
+
+EDITLEXER lexNIM = { SCLEX_NIM, 63374, L"Nim", L"nim; nims; nimble; nimrod", L"", &KeyWords_NIM, {
+                       { STYLE_DEFAULT, 63126, L"Default", L"", L"" },
+                       { MULTI_STYLE(SCE_NIM_COMMENT,SCE_NIM_COMMENTDOC,SCE_NIM_COMMENTLINE,SCE_NIM_COMMENTLINEDOC), 63127, L"Comment", L"fore:#646464", L"" },
+                       { SCE_NIM_NUMBER, 63130, L"Number", L"fore:#0000FF", L"" },
+                       { MULTI_STYLE(SCE_NIM_STRING,SCE_NIM_CHARACTER,0,0), 63131, L"String", L"fore:#008000", L"" },
+                       { MULTI_STYLE(SCE_NIM_TRIPLE,SCE_NIM_TRIPLEDOUBLE,0,0), 63134, L"Verbatim String", L"fore:#008080", L"" },
+                       { SCE_NIM_BACKTICKS, 63131, L"Backticks", L"fore:#800080", L"" },
+                       { SCE_NIM_WORD, 63128, L"Keyword", L"bold; fore:#0A246A", L"" },
+                       { SCE_NIM_FUNCNAME, 63129, L"Function Name", L"bold; fore:#0A246A", L"" },
+                       { SCE_NIM_OPERATOR, 63132, L"Operator", L"fore:#000000", L"" },
+                       { SCE_NIM_IDENTIFIER, 63129, L"Identifier", L"", L"" },
+                       { SCE_NIM_STRINGEOL, 63131, L"Unclosed String", L"fore:#C80000", L"" },
+                       { SCE_NIM_NUMERROR, 63130, L"Invalid Number", L"fore:#C80000", L"" },
+                       { -1, 00000, L"", L"", L"" } } };
+
+
+KEYWORDLIST KeyWords_CIL = {
+ ".assembly .class .method .field .property .data .entrypoint .locals .ctor .cctor .maxstack .namespace .module",
+ "assemblyref publickey publickeytoken culturename version",
+ "ldarg ldloc starg stloc ldc ldstr ldnull ldind stind add sub mul div rem and or xor shl shr conv call callvirt ret br brtrue brfalse switch newobj box unbox castclass isinst throw leave",
+ "", "", "", "", "", "" };
+
+EDITLEXER lexCIL = { SCLEX_CIL, 63375, L"CIL Assembly", L"il; cil", L"", &KeyWords_CIL, {
+                       { STYLE_DEFAULT, 63126, L"Default", L"", L"" },
+                       { MULTI_STYLE(SCE_CIL_COMMENT,SCE_CIL_COMMENTLINE,0,0), 63127, L"Comment", L"fore:#646464", L"" },
+                       { SCE_CIL_WORD, 63128, L"Keyword", L"bold; fore:#0A246A", L"" },
+                       { SCE_CIL_WORD2, 63128, L"Metadata", L"fore:#800080", L"" },
+                       { SCE_CIL_WORD3, 63128, L"Instruction", L"bold; fore:#0A246A", L"" },
+                       { SCE_CIL_STRING, 63131, L"String", L"fore:#008000", L"" },
+                       { SCE_CIL_LABEL, 63129, L"Label", L"bold; fore:#C80000", L"" },
+                       { SCE_CIL_OPERATOR, 63132, L"Operator", L"fore:#000000", L"" },
+                       { SCE_CIL_IDENTIFIER, 63129, L"Identifier", L"", L"" },
+                       { SCE_CIL_STRINGEOL, 63131, L"Unclosed String", L"fore:#C80000", L"" },
+                       { -1, 00000, L"", L"", L"" } } };
+
+
+KEYWORDLIST KeyWords_X12 = {
+ "", "", "", "", "", "", "", "", "" };
+
+EDITLEXER lexX12 = { SCLEX_X12, 63376, L"X12 EDI", L"x12; edi; 835; 837; 834; 850; 856", L"", &KeyWords_X12, {
+                       { STYLE_DEFAULT, 63126, L"Default", L"", L"" },
+                       { SCE_X12_BAD, 63126, L"Bad Terminator", L"fore:#C80000; back:#FFF1A8", L"" },
+                       { SCE_X12_ENVELOPE, 63128, L"Interchange Envelope", L"bold; fore:#0A246A", L"" },
+                       { SCE_X12_FUNCTIONGROUP, 63128, L"Functional Group", L"bold; fore:#800080", L"" },
+                       { SCE_X12_TRANSACTIONSET, 63128, L"Transaction Set", L"bold; fore:#0A246A", L"" },
+                       { SCE_X12_SEGMENTHEADER, 63128, L"Segment Header", L"fore:#0A246A", L"" },
+                       { SCE_X12_SEGMENTEND, 63132, L"Segment End", L"fore:#800080", L"" },
+                       { SCE_X12_SEP_ELEMENT, 63132, L"Element Separator", L"fore:#FF8000", L"" },
+                       { SCE_X12_SEP_SUBELEMENT, 63132, L"Subelement Separator", L"fore:#C80000", L"" },
+                       { -1, 00000, L"", L"", L"" } } };
+
+
+KEYWORDLIST KeyWords_DATAFLEX = {
+ "begin break case class const continue else end for function if procedure repeat return send self while",
+ "for repeat",
+ "end",
+ "and or not",
+ "#IFDEF #ELSE #ENDIF",
+ "", "", "", "" };
+
+EDITLEXER lexDATAFLEX = { SCLEX_DATAFLEX, 63377, L"DataFlex", L"src; pkg; vw; dg; sl; bp; wo; rv; dd; fd; inc; tpl; mn", L"", &KeyWords_DATAFLEX, {
+                       { STYLE_DEFAULT, 63126, L"Default", L"", L"" },
+                       { SCE_DF_IDENTIFIER, 63129, L"Identifier", L"", L"" },
+                       { SCE_DF_METATAG, 63133, L"Metadata Tag", L"fore:#FF8000", L"" },
+                       { SCE_DF_IMAGE, 63129, L"Image", L"fore:#800080", L"" },
+                       { SCE_DF_COMMENTLINE, 63127, L"Comment", L"fore:#646464", L"" },
+                       { MULTI_STYLE(SCE_DF_PREPROCESSOR,SCE_DF_PREPROCESSOR2,0,0), 63133, L"Preprocessor", L"fore:#FF8000", L"" },
+                       { MULTI_STYLE(SCE_DF_NUMBER,SCE_DF_HEXNUMBER,0,0), 63130, L"Number", L"fore:#0000FF", L"" },
+                       { SCE_DF_WORD, 63128, L"Keyword", L"bold; fore:#0A246A", L"" },
+                       { MULTI_STYLE(SCE_DF_STRING,SCE_DF_STRINGEOL,0,0), 63131, L"String", L"fore:#008000", L"" },
+                       { SCE_DF_SCOPEWORD, 63128, L"Scope Keyword", L"bold; fore:#800080", L"" },
+                       { SCE_DF_OPERATOR, 63132, L"Operator", L"fore:#000000", L"" },
+                       { SCE_DF_ICODE, 63128, L"Internal Code", L"fore:#800080", L"" },
+                       { -1, 00000, L"", L"", L"" } } };
+
+
+KEYWORDLIST KeyWords_HOLLYWOOD = {
+ "if else elseif while repeat until for next to step function endfunction return true false local global const dim redim select case break continue",
+ "alert debugprint print wait openscreen closescreen closescreenall",
+ "", "", "", "", "", "", "" };
+
+EDITLEXER lexHOLLYWOOD = { SCLEX_HOLLYWOOD, 63378, L"Hollywood", L"hws; hwa", L"", &KeyWords_HOLLYWOOD, {
+                       { STYLE_DEFAULT, 63126, L"Default", L"", L"" },
+                       { MULTI_STYLE(SCE_HOLLYWOOD_COMMENT,SCE_HOLLYWOOD_COMMENTBLOCK,0,0), 63127, L"Comment", L"fore:#646464", L"" },
+                       { MULTI_STYLE(SCE_HOLLYWOOD_NUMBER,SCE_HOLLYWOOD_HEXNUMBER,0,0), 63130, L"Number", L"fore:#0000FF", L"" },
+                       { SCE_HOLLYWOOD_KEYWORD, 63128, L"Keyword", L"bold; fore:#0A246A", L"" },
+                       { SCE_HOLLYWOOD_STDAPI, 63129, L"Standard API", L"fore:#800080", L"" },
+                       { SCE_HOLLYWOOD_PLUGINAPI, 63129, L"Plugin API", L"fore:#FF8000", L"" },
+                       { SCE_HOLLYWOOD_PLUGINMETHOD, 63129, L"Plugin Method", L"bold; fore:#800080", L"" },
+                       { MULTI_STYLE(SCE_HOLLYWOOD_STRING,SCE_HOLLYWOOD_STRINGBLOCK,0,0), 63131, L"String", L"fore:#008000", L"" },
+                       { SCE_HOLLYWOOD_PREPROCESSOR, 63133, L"Preprocessor", L"fore:#FF8000", L"" },
+                       { SCE_HOLLYWOOD_OPERATOR, 63132, L"Operator", L"fore:#000000", L"" },
+                       { SCE_HOLLYWOOD_IDENTIFIER, 63129, L"Identifier", L"", L"" },
+                       { SCE_HOLLYWOOD_CONSTANT, 63128, L"Constant", L"bold; fore:#0A246A", L"" },
+                       { -1, 00000, L"", L"", L"" } } };
+
+
+KEYWORDLIST KeyWords_RAKU = {
+ "BEGIN CATCH CHECK CONTROL END ENTER EVAL FIRST INIT KEEP LAST LEAVE NEXT POST PRE START TEMP UNDO after also andthen as async augment bag before but category circumfix class cmp complex constant contend default defer div does dynamic else elsif enum eq eqv extra fail fatal ff fff for gather gcd ge given grammar gt handles has if infix is lcm le leave leg let loop lt macro make maybe method mix mod module multi ne not o only oo or orelse orwith postcircumfix postfix prefix proto regex repeat require return-rw returns role rule slang start str submethod subset supersede take temp term token trusts try unit unless until when where while with without x xor xx",
+ "ACCEPTS AT-KEY EVALFILE EXISTS-KEY abs accept acos acosec acosech acosh acotan acotanh alarm and antipairs asec asech asin asinh atan atan2 atanh base bind binmode bless break caller ceiling chars chdir chmod chomp chop chr chroot cis close closedir codes comb conj contains continue cos cosec cosech cosh cotan cotanh crypt dbm defined die do dump each elems eof exec exists exit exp expmod fc fcntl fileno flat flip flock floor fmt fork formats functions get getc getpeername getpgrp getppid getpriority getsock gist glob gmtime goto grep hyper import index int invert ioctl is-prime iterator join keys kill kv last lazy lc lcfirst lines link list listen local localtime lock log log10 lstat map match mkdir msb msg my narrow new next no of open ord ords our pack package pairs path pick pipe polymod pop pos pred print printf prototype push race rand read readdir readline readlink readpipe recv redo ref rename requires reset reverse rewinddir rindex rmdir roots round say scalar sec sech seek seekdir select semctl semget semop send set shift shm shutdown sign sin sinh sleep sockets sort splice split sprintf sqrt srand stat state study sub subst substr succ symlink sys syscall system syswrite tan tanh tell telldir tie time times trans trim uc ucfirst unlink unpack unshift untie use utime values wait waitpid warn wordcase words write",
+ "AST Any Block Bool CallFrame Callable Code Collation Compiler Complex ComplexStr Cool CurrentThreadScheduler Date DateTime Dateish Distribution Duration Encoding Encoding::Registry Endian FatRat ForeignCode HyperSeq HyperWhatever Instant Int IntStr Junction Label Lock::Async Macro Method Mu Nil Num NumStr Numeric ObjAt Parameter Perl PredictiveIterator Proxy RaceSeq Rat RatStr Rational Real Routine Scalar Sequence Signature Str StrDistance Stringy Sub Submethod Telemetry Thread UInt ValueObjAt Variable Version Whatever WhateverCode",
+ "Array Associative Bag BagHash Baggy Blob Buf Capture Enumeration Hash Iterable Iterator List Map Mix MixHash Mixy NFC NFD NFKC NFKD Pair Positional PositionalBindFailover PseudoStash QuantHash Range Seq Set SetHash Setty Slip Stash Uni",
+ "Attribute Cancellation Channel CompUnit CompUnit::Repository Distro Grammar IO IO::ArgFiles IO::CatHandle IO::Handle IO::Notification IO::Path IO::Pipe IO::Socket IO::Spec IO::Special Kernel Lock Match Order Pod::Block Proc Proc::Async Promise Regex Scheduler Semaphore Supplier Supply Systemic Tap Thread ThreadPoolScheduler VM",
+ "Backtrace Exception Failure X::AdHoc X::Assignment::RO X::Attribute X::Bind X::Control X::DateTime X::Declaration X::Does X::Dynamic X::Eval X::Export X::IO X::Inheritance X::Method X::Mixin X::Numeric X::NYI X::OS X::Obsolete X::OutOfRange X::Package X::Parameter X::Placeholder X::Phaser X::Pod X::Proc X::Promise X::Redeclaration X::Role X::Scheduler X::Sequence X::Signature X::Syntax X::Temporal X::TypeCheck X::Undeclared",
+ "D a array b backslash c closure delete double exec exists f function h hash heredoc k kv p q qq quotewords s scalar single sym to v val w words ww x",
+ "", "" };
+
+EDITLEXER lexRAKU = { SCLEX_RAKU, 63379, L"Raku", L"raku; rakumod; rakutest; p6; pm6; 6pl; 6pm; nqp", L"", &KeyWords_RAKU, {
+                       { STYLE_DEFAULT, 63126, L"Default", L"", L"" },
+                       { SCE_RAKU_ERROR, 63126, L"Error", L"fore:#C80000; back:#FFF1A8", L"" },
+                       { SCE_RAKU_COMMENTLINE, 63127, L"Comment", L"fore:#646464", L"" },
+                       { SCE_RAKU_COMMENTEMBED, 63127, L"Embedded Comment", L"fore:#646464", L"" },
+                       { SCE_RAKU_POD, 63126, L"POD", L"fore:#646464", L"" },
+                       { MULTI_STYLE(SCE_RAKU_CHARACTER,SCE_RAKU_HEREDOC_Q,SCE_RAKU_HEREDOC_QQ,SCE_RAKU_STRING), 63131, L"String", L"fore:#008000", L"" },
+                       { MULTI_STYLE(SCE_RAKU_STRING_Q,SCE_RAKU_STRING_QQ,SCE_RAKU_STRING_Q_LANG,SCE_RAKU_STRING_VAR), 63131, L"Quoted String", L"fore:#008080", L"" },
+                       { MULTI_STYLE(SCE_RAKU_REGEX,SCE_RAKU_REGEX_VAR,0,0), 63135, L"Regex", L"fore:#006633; back:#FFF1A8", L"" },
+                       { SCE_RAKU_ADVERB, 63128, L"Adverb", L"fore:#FF8000", L"" },
+                       { SCE_RAKU_NUMBER, 63130, L"Number", L"fore:#0000FF", L"" },
+                       { SCE_RAKU_PREPROCESSOR, 63133, L"Preprocessor", L"fore:#FF8000", L"" },
+                       { SCE_RAKU_OPERATOR, 63132, L"Operator", L"fore:#000000", L"" },
+                       { SCE_RAKU_WORD, 63128, L"Keyword", L"bold; fore:#0A246A", L"" },
+                       { SCE_RAKU_FUNCTION, 63129, L"Function", L"bold; fore:#0A246A", L"" },
+                       { SCE_RAKU_IDENTIFIER, 63129, L"Identifier", L"", L"" },
+                       { SCE_RAKU_TYPEDEF, 63128, L"Type", L"bold; fore:#800080", L"" },
+                       { -1, 00000, L"", L"", L"" } } };
+
+
+KEYWORDLIST KeyWords_FSHARP = {
+ "abstract and as assert base begin class default delegate do done downcast downto elif else end exception extern false finally for fun function if in inherit inline interface internal lazy let let! match match! member module mutable namespace new null of open or override private public rec return return! select static struct then to true try type use use! val void when while with yield yield!",
+ "abs acos append atan2 average ceil choose collect concat contains count create exists filter find findIndex floor fold forall fst head ignore init iter length map max min printf raise reduce seq set sin snd sort split sprintf sqrt sum tail take tan tanh toArray toList toSeq transpose where zip",
+ "array bigint bool byte char decimal double equality exception float int int16 int32 int64 list nativeint obj option ref Result sbyte seq string uint uint16 uint32 uint64 unit",
+ "", "", "", "", "", "" };
+
+EDITLEXER lexFSHARP = { SCLEX_FSHARP, 63380, L"F#", L"fs; fsx; fsi", L"", &KeyWords_FSHARP, {
+                       { STYLE_DEFAULT, 63126, L"Default", L"", L"" },
+                       { MULTI_STYLE(SCE_FSHARP_KEYWORD,SCE_FSHARP_KEYWORD2,SCE_FSHARP_KEYWORD3,SCE_FSHARP_KEYWORD4), 63128, L"Keyword", L"bold; fore:#0A246A", L"" },
+                       { SCE_FSHARP_KEYWORD5, 63128, L"Keyword 5", L"bold; fore:#800080", L"" },
+                       { SCE_FSHARP_IDENTIFIER, 63129, L"Identifier", L"", L"" },
+                       { SCE_FSHARP_QUOT_IDENTIFIER, 63129, L"Quoted Identifier", L"bold; fore:#800080", L"" },
+                       { MULTI_STYLE(SCE_FSHARP_COMMENT,SCE_FSHARP_COMMENTLINE,0,0), 63127, L"Comment", L"fore:#646464", L"" },
+                       { SCE_FSHARP_PREPROCESSOR, 63133, L"Preprocessor", L"fore:#FF8000", L"" },
+                       { SCE_FSHARP_LINENUM, 63130, L"Line Directive", L"fore:#0000FF", L"" },
+                       { SCE_FSHARP_OPERATOR, 63132, L"Operator", L"fore:#000000", L"" },
+                       { SCE_FSHARP_NUMBER, 63130, L"Number", L"fore:#0000FF", L"" },
+                       { SCE_FSHARP_CHARACTER, 63131, L"Character", L"fore:#008000", L"" },
+                       { SCE_FSHARP_STRING, 63131, L"String", L"fore:#008000", L"" },
+                       { SCE_FSHARP_VERBATIM, 63134, L"Verbatim String", L"fore:#008080", L"" },
+                       { SCE_FSHARP_QUOTATION, 63131, L"Quotation", L"fore:#800080", L"" },
+                       { SCE_FSHARP_ATTRIBUTE, 63129, L"Attribute", L"fore:#FF8000", L"" },
+                       { SCE_FSHARP_FORMAT_SPEC, 63131, L"Format Specifier", L"fore:#FF8000", L"" },
+                       { -1, 00000, L"", L"", L"" } } };
+
+
+KEYWORDLIST KeyWords_JULIA = {
+ "abstract baremodule begin break catch const continue do else elseif end export false finally for function global if import in let local macro module mutable new null quote return struct true try type using where while",
+ "Int Int8 Int16 Int32 Int64 UInt UInt8 UInt16 UInt32 UInt64 Float16 Float32 Float64 Number Real Bool Char String Complex Rational AbstractArray Array Dict Tuple",
+ "true false",
+ "println print",
+ "", "", "", "", "" };
+
+EDITLEXER lexJULIA = { SCLEX_JULIA, 63381, L"Julia", L"jl", L"", &KeyWords_JULIA, {
+                       { STYLE_DEFAULT, 63126, L"Default", L"", L"" },
+                       { SCE_JULIA_COMMENT, 63127, L"Comment", L"fore:#646464", L"" },
+                       { SCE_JULIA_NUMBER, 63130, L"Number", L"fore:#0000FF", L"" },
+                       { SCE_JULIA_KEYWORD1, 63128, L"Keyword", L"bold; fore:#0A246A", L"" },
+                       { SCE_JULIA_KEYWORD2, 63128, L"Type", L"bold; fore:#800080", L"" },
+                       { SCE_JULIA_KEYWORD3, 63128, L"Literal", L"bold; fore:#008080", L"" },
+                       { SCE_JULIA_KEYWORD4, 63128, L"Built-in Function", L"bold; fore:#0A246A", L"" },
+                       { SCE_JULIA_CHAR, 63131, L"Character", L"fore:#008000", L"" },
+                       { SCE_JULIA_OPERATOR, 63132, L"Operator", L"fore:#000000", L"" },
+                       { SCE_JULIA_BRACKET, 63132, L"Bracket", L"bold; fore:#000080", L"" },
+                       { SCE_JULIA_IDENTIFIER, 63129, L"Identifier", L"", L"" },
+                       { SCE_JULIA_STRING, 63131, L"String", L"fore:#008000", L"" },
+                       { SCE_JULIA_SYMBOL, 63129, L"Symbol", L"fore:#800080", L"" },
+                       { SCE_JULIA_MACRO, 63129, L"Macro", L"fore:#FF8000", L"" },
+                       { SCE_JULIA_STRINGINTERP, 63131, L"Interpolated String", L"fore:#008080", L"" },
+                       { SCE_JULIA_DOCSTRING, 63131, L"Doc String", L"fore:#646464", L"" },
+                       { SCE_JULIA_COMMAND, 63131, L"Command", L"fore:#008080", L"" },
+                       { SCE_JULIA_LEXERROR, 63126, L"Lex Error", L"fore:#C80000", L"" },
+                       { SCE_JULIA_TYPEANNOT, 63128, L"Type Annotation", L"fore:#800080", L"" },
+                       { SCE_JULIA_TYPEOPERATOR, 63132, L"Type Operator", L"bold; fore:#800080", L"" },
+                       { -1, 00000, L"", L"", L"" } } };
+
+
+KEYWORDLIST KeyWords_ASCIIDOC = {
+ "", "", "", "", "", "", "", "", "" };
+
+EDITLEXER lexASCIIDOC = { SCLEX_ASCIIDOC, 63382, L"AsciiDoc", L"adoc; asciidoc; asc", L"", &KeyWords_ASCIIDOC, {
+                       { STYLE_DEFAULT, 63126, L"Default", L"", L"" },
+                       { MULTI_STYLE(SCE_ASCIIDOC_STRONG1,SCE_ASCIIDOC_STRONG2,0,0), 63126, L"Strong", L"bold", L"" },
+                       { MULTI_STYLE(SCE_ASCIIDOC_EM1,SCE_ASCIIDOC_EM2,0,0), 63126, L"Emphasis", L"italic", L"" },
+                       { MULTI_STYLE(SCE_ASCIIDOC_HEADER1,SCE_ASCIIDOC_HEADER2,SCE_ASCIIDOC_HEADER3,SCE_ASCIIDOC_HEADER4), 63126, L"Header", L"bold; fore:#0A246A", L"" },
+                       { MULTI_STYLE(SCE_ASCIIDOC_HEADER5,SCE_ASCIIDOC_HEADER6,0,0), 63126, L"Header", L"bold; fore:#800080", L"" },
+                       { SCE_ASCIIDOC_ULIST_ITEM, 63129, L"Unordered List", L"bold; fore:#0A246A", L"" },
+                       { SCE_ASCIIDOC_OLIST_ITEM, 63129, L"Ordered List", L"bold; fore:#0A246A", L"" },
+                       { SCE_ASCIIDOC_BLOCKQUOTE, 63126, L"Block Quote", L"italic; fore:#646464", L"" },
+                       { SCE_ASCIIDOC_LINK, 63129, L"Link", L"fore:#0000FF", L"" },
+                       { MULTI_STYLE(SCE_ASCIIDOC_CODEBK,SCE_ASCIIDOC_LITERALBK,0,0), 63131, L"Code Block", L"fore:#008000; back:#F4F4F4", L"" },
+                       { SCE_ASCIIDOC_PASSBK, 63131, L"Passthrough", L"fore:#800080", L"" },
+                       { MULTI_STYLE(SCE_ASCIIDOC_COMMENT,SCE_ASCIIDOC_COMMENTBK,0,0), 63127, L"Comment", L"fore:#646464", L"" },
+                       { SCE_ASCIIDOC_LITERAL, 63131, L"Literal", L"fore:#008080", L"" },
+                       { SCE_ASCIIDOC_ATTRIB, 63129, L"Attribute", L"fore:#FF8000", L"" },
+                       { SCE_ASCIIDOC_ATTRIBVAL, 63131, L"Attribute Value", L"fore:#008000", L"" },
+                       { SCE_ASCIIDOC_MACRO, 63128, L"Macro", L"bold; fore:#800080", L"" },
+                       { -1, 00000, L"", L"", L"" } } };
+
+
+KEYWORDLIST KeyWords_GDSCRIPT = {
+ "and assert await break case continue elif else enum export for func if in match not or pass preload return signal static tool var void while",
+ "Vector2 Vector3 Color Rect2 Transform2D Basis int float bool String Array Dictionary PackedByteArray PackedInt32Array PackedStringArray Node Object Callable RID NodePath",
+ "", "", "", "", "", "", "" };
+
+EDITLEXER lexGDSCRIPT = { SCLEX_GDSCRIPT, 63383, L"GDScript", L"gd", L"", &KeyWords_GDSCRIPT, {
+                       { STYLE_DEFAULT, 63126, L"Default", L"", L"" },
+                       { SCE_GD_COMMENTLINE, 63127, L"Comment", L"fore:#646464", L"" },
+                       { SCE_GD_COMMENTBLOCK, 63127, L"Block Comment", L"fore:#646464", L"" },
+                       { SCE_GD_NUMBER, 63130, L"Number", L"fore:#0000FF", L"" },
+                       { MULTI_STYLE(SCE_GD_STRING,SCE_GD_TRIPLE,SCE_GD_TRIPLEDOUBLE,0), 63131, L"String", L"fore:#008000", L"" },
+                       { SCE_GD_CHARACTER, 63131, L"Character", L"fore:#008000", L"" },
+                       { SCE_GD_WORD, 63128, L"Keyword", L"bold; fore:#0A246A", L"" },
+                       { SCE_GD_WORD2, 63128, L"Type", L"bold; fore:#800080", L"" },
+                       { SCE_GD_CLASSNAME, 63129, L"Class Name", L"bold; fore:#0A246A", L"" },
+                       { SCE_GD_FUNCNAME, 63129, L"Function Name", L"bold; fore:#0A246A", L"" },
+                       { SCE_GD_OPERATOR, 63132, L"Operator", L"fore:#000000", L"" },
+                       { SCE_GD_IDENTIFIER, 63129, L"Identifier", L"", L"" },
+                       { SCE_GD_ANNOTATION, 63129, L"Annotation", L"fore:#FF8000", L"" },
+                       { SCE_GD_NODEPATH, 63131, L"Node Path", L"fore:#008080", L"" },
+                       { SCE_GD_STRINGEOL, 63131, L"Unclosed String", L"fore:#C80000", L"" },
+                       { -1, 00000, L"", L"", L"" } } };
+
+
+KEYWORDLIST KeyWords_TOML = {
+ "false inf nan true",
+ "", "", "", "", "", "", "", "" };
+
+EDITLEXER lexTOML = { SCLEX_TOML, 63384, L"TOML", L"toml", L"", &KeyWords_TOML, {
+                       { STYLE_DEFAULT, 63126, L"Default", L"", L"" },
+                       { SCE_TOML_COMMENT, 63127, L"Comment", L"fore:#646464", L"" },
+                       { SCE_TOML_IDENTIFIER, 63129, L"Identifier", L"", L"" },
+                       { SCE_TOML_KEYWORD, 63128, L"Boolean/Value", L"bold; fore:#008080", L"" },
+                       { SCE_TOML_NUMBER, 63130, L"Number", L"fore:#0000FF", L"" },
+                       { SCE_TOML_TABLE, 63128, L"Table", L"bold; fore:#0A246A", L"" },
+                       { SCE_TOML_KEY, 63129, L"Key", L"bold; fore:#0A246A", L"" },
+                       { SCE_TOML_ERROR, 63126, L"Error", L"fore:#C80000", L"" },
+                       { SCE_TOML_OPERATOR, 63132, L"Operator", L"fore:#000000", L"" },
+                       { MULTI_STYLE(SCE_TOML_STRING_SQ,SCE_TOML_STRING_DQ,SCE_TOML_TRIPLE_STRING_SQ,SCE_TOML_TRIPLE_STRING_DQ), 63131, L"String", L"fore:#008000", L"" },
+                       { SCE_TOML_ESCAPECHAR, 63131, L"Escape", L"fore:#FF8000", L"" },
+                       { SCE_TOML_DATETIME, 63130, L"Date/Time", L"fore:#800080", L"" },
+                       { SCE_TOML_STRINGEOL, 63131, L"Unclosed String", L"fore:#C80000", L"" },
+                       { -1, 00000, L"", L"", L"" } } };
+
+
+KEYWORDLIST KeyWords_TROFF = {
+ "TH SH SS IP TP LP PP P P1 P2 P3 P4 RS RE B I R UR UE ME MH",
+ "if ie while",
+ "el nop",
+ "ig",
+ "am am1 de de1",
+ "", "", "", "" };
+
+EDITLEXER lexTROFF = { SCLEX_TROFF, 63385, L"Troff/Manpage", L"roff; troff; man; tmac; ms; me; mdoc", L"", &KeyWords_TROFF, {
+                       { STYLE_DEFAULT, 63126, L"Default", L"", L"" },
+                       { SCE_TROFF_REQUEST, 63128, L"Request", L"bold; fore:#0A246A", L"" },
+                       { SCE_TROFF_COMMAND, 63128, L"Command", L"bold; fore:#800080", L"" },
+                       { SCE_TROFF_NUMBER, 63130, L"Number", L"fore:#0000FF", L"" },
+                       { SCE_TROFF_OPERATOR, 63132, L"Operator", L"fore:#000000", L"" },
+                       { SCE_TROFF_STRING, 63131, L"String", L"fore:#008000", L"" },
+                       { SCE_TROFF_COMMENT, 63127, L"Comment", L"fore:#646464", L"" },
+                       { SCE_TROFF_IGNORE, 63126, L"Ignore", L"fore:#646464", L"" },
+                       { MULTI_STYLE(SCE_TROFF_ESCAPE_STRING,SCE_TROFF_ESCAPE_MACRO,SCE_TROFF_ESCAPE_FONT,SCE_TROFF_ESCAPE_NUMBER), 63129, L"Escape", L"fore:#FF8000", L"" },
+                       { MULTI_STYLE(SCE_TROFF_ESCAPE_COLOUR,SCE_TROFF_ESCAPE_GLYPH,SCE_TROFF_ESCAPE_ENV,SCE_TROFF_ESCAPE_SUPPRESSION), 63129, L"Escape", L"fore:#800080", L"" },
+                       { MULTI_STYLE(SCE_TROFF_ESCAPE_SIZE,SCE_TROFF_ESCAPE_TRANSPARENT,SCE_TROFF_ESCAPE_ISVALID,SCE_TROFF_ESCAPE_DRAW), 63129, L"Escape", L"fore:#008080", L"" },
+                       { MULTI_STYLE(SCE_TROFF_ESCAPE_MOVE,SCE_TROFF_ESCAPE_HEIGHT,SCE_TROFF_ESCAPE_OVERSTRIKE,SCE_TROFF_ESCAPE_SLANT), 63129, L"Escape", L"fore:#FF8000", L"" },
+                       { MULTI_STYLE(SCE_TROFF_ESCAPE_WIDTH,SCE_TROFF_ESCAPE_VSPACING,SCE_TROFF_ESCAPE_DEVICE,SCE_TROFF_ESCAPE_NOMOVE), 63129, L"Escape", L"fore:#800080", L"" },
+                       { -1, 00000, L"", L"", L"" } } };
+
+
+KEYWORDLIST KeyWords_DART = {
+ "abstract as assert async await base break case catch class const continue covariant default deferred do else enum export extends extension external factory false final finally for get hide if implements import in interface is late library mixin native new null of on operator part required rethrow return sealed set show static super switch sync this throw true try typedef var when while with yield",
+ "Function Never bool double dynamic int num void",
+ "BigInt Comparable Comparator Completer DateTime Deprecated Directory Duration Error Exception File Future HashMap HashSet Iterable Iterator List Map Null Object Pattern Platform Process Queue Random RegExp Set Socket Stream String StringBuffer Symbol Timer Uri",
+ "Spacecraft",
+ "", "", "", "", "" };
+
+EDITLEXER lexDART = { SCLEX_DART, 63386, L"Dart", L"dart", L"", &KeyWords_DART, {
+                       { STYLE_DEFAULT, 63126, L"Default", L"", L"" },
+                       { MULTI_STYLE(SCE_DART_COMMENTLINE,SCE_DART_COMMENTLINEDOC,SCE_DART_COMMENTBLOCK,SCE_DART_COMMENTBLOCKDOC), 63127, L"Comment", L"fore:#646464", L"" },
+                       { MULTI_STYLE(SCE_DART_STRING_SQ,SCE_DART_STRING_DQ,SCE_DART_TRIPLE_STRING_SQ,SCE_DART_TRIPLE_STRING_DQ), 63131, L"String", L"fore:#008000", L"" },
+                       { MULTI_STYLE(SCE_DART_RAWSTRING_SQ,SCE_DART_RAWSTRING_DQ,SCE_DART_TRIPLE_RAWSTRING_SQ,SCE_DART_TRIPLE_RAWSTRING_DQ), 63131, L"Raw String", L"fore:#008080", L"" },
+                       { SCE_DART_ESCAPECHAR, 63131, L"Escape", L"fore:#FF8000", L"" },
+                       { SCE_DART_IDENTIFIER, 63129, L"Identifier", L"", L"" },
+                       { MULTI_STYLE(SCE_DART_OPERATOR,SCE_DART_OPERATOR_STRING,SCE_DART_SYMBOL_OPERATOR,0), 63132, L"Operator", L"fore:#000000", L"" },
+                       { SCE_DART_SYMBOL_IDENTIFIER, 63129, L"Symbol", L"fore:#800080", L"" },
+                       { SCE_DART_NUMBER, 63130, L"Number", L"fore:#0000FF", L"" },
+                       { SCE_DART_KEY, 63128, L"Key", L"bold; fore:#0A246A", L"" },
+                       { SCE_DART_METADATA, 63129, L"Metadata", L"fore:#FF8000", L"" },
+                       { SCE_DART_KW_PRIMARY, 63128, L"Primary Keyword", L"bold; fore:#0A246A", L"" },
+                       { SCE_DART_KW_SECONDARY, 63128, L"Secondary Keyword", L"fore:#800080", L"" },
+                       { SCE_DART_KW_TERTIARY, 63128, L"Tertiary Keyword", L"fore:#008080", L"" },
+                       { SCE_DART_KW_TYPE, 63128, L"Type", L"bold; fore:#800080", L"" },
+                       { SCE_DART_STRINGEOL, 63131, L"Unclosed String", L"fore:#C80000", L"" },
+                       { -1, 00000, L"", L"", L"" } } };
+
+
+KEYWORDLIST KeyWords_ZIG = {
+ "addrspace align allowzero and anyframe anytype asm async await break callconv catch comptime const continue defer else enum errdefer error export extern fn for if inline linksection noalias noinline nosuspend null opaque or orelse packed pub resume return struct suspend switch test threadlocal true try undefined union unreachable usingnamespace var volatile while",
+ "anyerror anyopaque bool f128 f16 f32 f64 f80 i128 i16 i32 i64 i8 isize noreturn type u128 u16 u32 u64 u8 usize void",
+ "Timestamp",
+ "Vec3",
+ "", "", "", "", "" };
+
+EDITLEXER lexZIG = { SCLEX_ZIG, 63387, L"Zig", L"zig; zon", L"", &KeyWords_ZIG, {
+                       { STYLE_DEFAULT, 63126, L"Default", L"", L"" },
+                       { MULTI_STYLE(SCE_ZIG_COMMENTLINE,SCE_ZIG_COMMENTLINEDOC,SCE_ZIG_COMMENTLINETOP,0), 63127, L"Comment", L"fore:#646464", L"" },
+                       { SCE_ZIG_NUMBER, 63130, L"Number", L"fore:#0000FF", L"" },
+                       { SCE_ZIG_OPERATOR, 63132, L"Operator", L"fore:#000000", L"" },
+                       { MULTI_STYLE(SCE_ZIG_CHARACTER,SCE_ZIG_STRING,SCE_ZIG_MULTISTRING,0), 63131, L"String", L"fore:#008000", L"" },
+                       { SCE_ZIG_ESCAPECHAR, 63131, L"Escape", L"fore:#FF8000", L"" },
+                       { SCE_ZIG_IDENTIFIER, 63129, L"Identifier", L"", L"" },
+                       { SCE_ZIG_FUNCTION, 63129, L"Function", L"bold; fore:#0A246A", L"" },
+                       { SCE_ZIG_BUILTIN_FUNCTION, 63129, L"Built-in Function", L"fore:#800080", L"" },
+                       { SCE_ZIG_KW_PRIMARY, 63128, L"Primary Keyword", L"bold; fore:#0A246A", L"" },
+                       { SCE_ZIG_KW_SECONDARY, 63128, L"Secondary Keyword", L"fore:#800080", L"" },
+                       { SCE_ZIG_KW_TERTIARY, 63128, L"Tertiary Keyword", L"fore:#008080", L"" },
+                       { SCE_ZIG_KW_TYPE, 63128, L"Type", L"bold; fore:#800080", L"" },
+                       { SCE_ZIG_IDENTIFIER_STRING, 63131, L"Identifier String", L"fore:#008080", L"" },
+                       { SCE_ZIG_STRINGEOL, 63131, L"Unclosed String", L"fore:#C80000", L"" },
+                       { -1, 00000, L"", L"", L"" } } };
+
+
+KEYWORDLIST KeyWords_NIX = {
+ "assert else if in inherit let or rec then with",
+ "false null true",
+ "abort add addDrvOutputDependencies all any attrNames attrValues baseNameOf bitAnd bitOr bitXor break builtins catAttrs ceil compareVersions concatLists concatMap concatStringsSep convertHash currentSystem currentTime deepSeq derivation dirOf div elem elemAt fetchClosure fetchGit fetchTarball fetchTree fetchurl filter filterSource findFile flakeRefToString floor foldl' fromJSON fromTOML functionArgs genList genericClosure getAttr getContext getEnv getFlake groupBy hasAttr hasContext hashFile hashString head import intersectAttrs isAttrs isBool isFloat isFunction isInt isList isNull isPath isString langVersion length lessThan listToAttrs map mapAttrs match mul nixPath nixVersion outputOf parseDrvName parseFlakeRef partition path pathExists placeholder readDir readFile readFileType removeAttrs replaceStrings seq sort split splitVersion storeDir storePath stringLength sub substring tail throw toFile toJSON toPath toString toXML trace traceVerbose tryEval typeOf unsafeDiscardOutputDependency unsafeDiscardStringContext warn zipAttrsWith",
+ "runCommand",
+ "", "", "", "", "" };
+
+EDITLEXER lexNIX = { SCLEX_NIX, 63388, L"Nix", L"nix", L"", &KeyWords_NIX, {
+                       { STYLE_DEFAULT, 63126, L"Default", L"", L"" },
+                       { MULTI_STYLE(SCE_NIX_COMMENTLINE,SCE_NIX_COMMENTBLOCK,0,0), 63127, L"Comment", L"fore:#646464", L"" },
+                       { MULTI_STYLE(SCE_NIX_STRING,SCE_NIX_STRING_MULTILINE,0,0), 63131, L"String", L"fore:#008000", L"" },
+                       { SCE_NIX_ESCAPECHAR, 63131, L"Escape", L"fore:#FF8000", L"" },
+                       { SCE_NIX_IDENTIFIER, 63129, L"Identifier", L"", L"" },
+                       { MULTI_STYLE(SCE_NIX_OPERATOR,SCE_NIX_OPERATOR_STRING,0,0), 63132, L"Operator", L"fore:#000000", L"" },
+                       { SCE_NIX_NUMBER, 63130, L"Number", L"fore:#0000FF", L"" },
+                       { SCE_NIX_KEY, 63129, L"Key", L"bold; fore:#0A246A", L"" },
+                       { SCE_NIX_PATH, 63131, L"Path", L"fore:#008080", L"" },
+                       { SCE_NIX_KEYWORD1, 63128, L"Primary Keyword", L"bold; fore:#0A246A", L"" },
+                       { SCE_NIX_KEYWORD2, 63128, L"Literal", L"bold; fore:#800080", L"" },
+                       { SCE_NIX_KEYWORD3, 63128, L"Built-in", L"bold; fore:#008080", L"" },
+                       { SCE_NIX_KEYWORD4, 63128, L"Derivation", L"bold; fore:#0A246A", L"" },
+                       { SCE_NIX_STRINGEOL, 63131, L"Unclosed String", L"fore:#C80000", L"" },
+                       { -1, 00000, L"", L"", L"" } } };
+
+
+KEYWORDLIST KeyWords_SINEX = {
+ "", "", "", "", "", "", "", "", "" };
+
+EDITLEXER lexSINEX = { SCLEX_SINEX, 63389, L"SINEX", L"snx; sinex", L"", &KeyWords_SINEX, {
+                       { STYLE_DEFAULT, 63126, L"Default", L"", L"" },
+                       { SCE_SINEX_COMMENTLINE, 63127, L"Comment", L"fore:#646464", L"" },
+                       { SCE_SINEX_BLOCK_START, 63128, L"Block Start", L"bold; fore:#0A246A", L"" },
+                       { SCE_SINEX_BLOCK_END, 63128, L"Block End", L"bold; fore:#800080", L"" },
+                       { SCE_SINEX_DATE, 63130, L"Date", L"fore:#800080", L"" },
+                       { SCE_SINEX_NUMBER, 63130, L"Number", L"fore:#0000FF", L"" },
+                       { -1, 00000, L"", L"", L"" } } };
+
+
+KEYWORDLIST KeyWords_ESCSEQ = {
+ "", "", "", "", "", "", "", "", "" };
+
+EDITLEXER lexESCSEQ = { SCLEX_ESCSEQ, 63390, L"ANSI Escape Sequences", L"ans; ansi", L"", &KeyWords_ESCSEQ, {
+                       { STYLE_DEFAULT, 63126, L"Default", L"", L"" },
+                       { SCE_ESCSEQ_BLACK_DEFAULT, 63126, L"Black", L"fore:#000000", L"" },
+                       { SCE_ESCSEQ_RED_DEFAULT, 63126, L"Red", L"fore:#AA0000", L"" },
+                       { SCE_ESCSEQ_GREEN_DEFAULT, 63126, L"Green", L"fore:#00AA00", L"" },
+                       { SCE_ESCSEQ_YELLOW_DEFAULT, 63126, L"Yellow", L"fore:#AA5500", L"" },
+                       { SCE_ESCSEQ_BLUE_DEFAULT, 63126, L"Blue", L"fore:#0000AA", L"" },
+                       { SCE_ESCSEQ_MAGENTA_DEFAULT, 63126, L"Magenta", L"fore:#AA00AA", L"" },
+                       { SCE_ESCSEQ_CYAN_DEFAULT, 63126, L"Cyan", L"fore:#00AAAA", L"" },
+                       { SCE_ESCSEQ_WHITE_DEFAULT, 63126, L"White", L"fore:#AAAAAA", L"" },
+                       { SCE_ESCSEQ_BOLD_BLACK_DEFAULT, 63126, L"Bright Black", L"bold; fore:#555555", L"" },
+                       { SCE_ESCSEQ_BOLD_RED_DEFAULT, 63126, L"Bright Red", L"bold; fore:#FF5555", L"" },
+                       { SCE_ESCSEQ_BOLD_GREEN_DEFAULT, 63126, L"Bright Green", L"bold; fore:#55FF55", L"" },
+                       { SCE_ESCSEQ_BOLD_YELLOW_DEFAULT, 63126, L"Bright Yellow", L"bold; fore:#FFFF55", L"" },
+                       { SCE_ESCSEQ_BOLD_BLUE_DEFAULT, 63126, L"Bright Blue", L"bold; fore:#5555FF", L"" },
+                       { SCE_ESCSEQ_BOLD_MAGENTA_DEFAULT, 63126, L"Bright Magenta", L"bold; fore:#FF55FF", L"" },
+                       { SCE_ESCSEQ_BOLD_CYAN_DEFAULT, 63126, L"Bright Cyan", L"bold; fore:#55FFFF", L"" },
+                       { SCE_ESCSEQ_BOLD_WHITE_DEFAULT, 63126, L"Bright White", L"bold; fore:#FFFFFF", L"" },
+                       { SCE_ESCSEQ_IDENTIFIER, 63129, L"Escape Identifier", L"fore:#800080", L"" },
+                       { SCE_ESCSEQ_UNKNOWN, 63126, L"Unknown Escape", L"fore:#C80000", L"" },
+                       { -1, 00000, L"", L"", L"" } } };
+
+
 // This array holds all the lexers...
 // Don't forget to change the number of the lexer for HTML and XML
 // in Notepad2.c ParseCommandLine() if you change this array!
@@ -2560,7 +3019,27 @@ PEDITLEXER pLexArray[NUMLEXERS] =
   &lexHTML,
   &lexXML,
   &lexYAML,
-  &lexVHDL
+  &lexVHDL,
+  &lexMAXIMA,
+  &lexSTATA,
+  &lexSAS,
+  &lexNIM,
+  &lexCIL,
+  &lexX12,
+  &lexDATAFLEX,
+  &lexHOLLYWOOD,
+  &lexRAKU,
+  &lexFSHARP,
+  &lexJULIA,
+  &lexASCIIDOC,
+  &lexGDSCRIPT,
+  &lexTOML,
+  &lexTROFF,
+  &lexDART,
+  &lexZIG,
+  &lexNIX,
+  &lexSINEX,
+  &lexESCSEQ
 };
 
 
@@ -3290,6 +3769,29 @@ void Style_SetCurrentLineBackground(HWND hwnd)
 PEDITLEXER __fastcall Style_SniffShebang(char *pchText)
 {
   if (StrCmpNA(pchText,"#!",2) == 0) {
+    if (StrStrIA(pchText,"raku") || StrStrIA(pchText,"perl6"))
+      return(&lexRAKU);
+    if (StrStrIA(pchText,"julia"))
+      return(&lexJULIA);
+    if (StrStrIA(pchText,"nim"))
+      return(&lexNIM);
+    if (StrStrIA(pchText,"dart"))
+      return(&lexDART);
+    if (StrStrIA(pchText,"zig"))
+      return(&lexZIG);
+    if (StrStrIA(pchText,"nix") || StrStrIA(pchText,"nix-shell"))
+      return(&lexNIX);
+    if (StrStrIA(pchText,"gdscript") || StrStrIA(pchText,"godot"))
+      return(&lexGDSCRIPT);
+    if (StrStrIA(pchText,"dotnet fsi") || StrStrIA(pchText,"fsi"))
+      return(&lexFSHARP);
+    if (StrStrIA(pchText,"maxima") || StrStrIA(pchText,"wxmaxima"))
+      return(&lexMAXIMA);
+    if (StrStrIA(pchText,"stata"))
+      return(&lexSTATA);
+    if (StrStrIA(pchText,"sas"))
+      return(&lexSAS);
+
     char *pch = pchText + 2;
     while (*pch == ' ' || *pch == '\t')
       pch++;
@@ -3440,6 +3942,31 @@ void Style_SetLexerFromFile(HWND hwnd,LPCWSTR lpszFile)
       bFound = TRUE;
     }
 
+    if (!bFound) {
+      LPCWSTR lpszFilename = PathFindFileName(lpszFile);
+      if (lstrcmpi(lpszFilename,L"Cargo.toml") == 0 ||
+          lstrcmpi(lpszFilename,L"pyproject.toml") == 0 ||
+          lstrcmpi(lpszFilename,L"poetry.toml") == 0 ||
+          lstrcmpi(lpszFilename,L"rustfmt.toml") == 0 ||
+          lstrcmpi(lpszFilename,L"Config.toml") == 0 ||
+          lstrcmpi(lpszFilename,L"manifest.toml") == 0) {
+        pLexNew = &lexTOML;
+        bFound = TRUE;
+      }
+      else if (lstrcmpi(lpszFilename,L"flake.nix") == 0 ||
+               lstrcmpi(lpszFilename,L"default.nix") == 0 ||
+               lstrcmpi(lpszFilename,L"shell.nix") == 0 ||
+               lstrcmpi(lpszFilename,L"configuration.nix") == 0) {
+        pLexNew = &lexNIX;
+        bFound = TRUE;
+      }
+      else if (lstrcmpi(lpszFilename,L"build.zig") == 0 ||
+               lstrcmpi(lpszFilename,L"build.zig.zon") == 0) {
+        pLexNew = &lexZIG;
+        bFound = TRUE;
+      }
+    }
+
     // check associated extensions
     if (!bFound) {
       if (pLexSniffed = Style_MatchLexer(lpszExt,FALSE)) {
@@ -3471,15 +3998,74 @@ void Style_SetLexerFromFile(HWND hwnd,LPCWSTR lpszFile)
     char tchText[512];
     SendMessage(hwnd,SCI_GETTEXT,(WPARAM)COUNTOF(tchText)-1,(LPARAM)tchText);
     StrTrimA(tchText," \t\n\r");
-    if (!fNoHTMLGuess && tchText[0] == '<') {
-      if (StrStrIA(tchText,"<html"))
-        pLexNew = &lexHTML;
-      else
-        pLexNew = &lexXML;
+    if (StrChrA(tchText,'\x1B') != NULL) {
+      pLexNew = &lexESCSEQ;
+      bFound = TRUE;
+    }
+    else if (StrCmpNA(tchText,"%=",2) == 0 && StrStrIA(tchText,"SNX")) {
+      pLexNew = &lexSINEX;
+      bFound = TRUE;
+    }
+    else if (StrCmpNA(tchText,"ISA",3) == 0 && StrChrA(tchText,'~') != NULL) {
+      pLexNew = &lexX12;
       bFound = TRUE;
     }
     else if (!fNoCGIGuess && (pLexSniffed = Style_SniffShebang(tchText))) {
       pLexNew = pLexSniffed;
+      bFound = TRUE;
+    }
+    else if (StrStrIA(tchText,"@tool") || StrStrIA(tchText,"@icon") ||
+             StrStrIA(tchText,"extends ") || StrStrIA(tchText,"func ")) {
+      pLexNew = &lexGDSCRIPT;
+      bFound = TRUE;
+    }
+    else if (StrStrIA(tchText,"@import(\"std\")") || StrStrIA(tchText,"pub fn")) {
+      pLexNew = &lexZIG;
+      bFound = TRUE;
+    }
+    else if (StrStrIA(tchText,"<nixpkgs>") || (StrStrIA(tchText,"{ pkgs ?") && StrStrIA(tchText,"}:"))) {
+      pLexNew = &lexNIX;
+      bFound = TRUE;
+    }
+    else if (StrStrIA(tchText,"void main(") || StrStrIA(tchText,"package ") ||
+             StrStrIA(tchText,"import 'package:") || StrStrIA(tchText,"import \"package:")) {
+      pLexNew = &lexDART;
+      bFound = TRUE;
+    }
+    else if (StrStrIA(tchText,"use v6") || StrStrIA(tchText,"=begin pod")) {
+      pLexNew = &lexRAKU;
+      bFound = TRUE;
+    }
+    else if (StrStrIA(tchText,"module ") || StrStrIA(tchText,"function ") ||
+             StrStrIA(tchText,"using ")) {
+      pLexNew = &lexJULIA;
+      bFound = TRUE;
+    }
+    else if (StrStrIA(tchText,"proc ") || StrStrIA(tchText,"iterator ") ||
+             StrStrIA(tchText,"import std/")) {
+      pLexNew = &lexNIM;
+      bFound = TRUE;
+    }
+    else if (StrStrIA(tchText,".assembly ") || StrStrIA(tchText,".method ") ||
+             StrStrIA(tchText,".class ")) {
+      pLexNew = &lexCIL;
+      bFound = TRUE;
+    }
+    else if (StrCmpNA(tchText,".TH ",4) == 0 || StrCmpNA(tchText,".SH ",4) == 0 ||
+             StrCmpNA(tchText,".de ",4) == 0) {
+      pLexNew = &lexTROFF;
+      bFound = TRUE;
+    }
+    else if (tchText[0] == '[' && StrChrA(tchText,']') != NULL &&
+             StrChrA(tchText,'=') != NULL) {
+      pLexNew = &lexTOML;
+      bFound = TRUE;
+    }
+    else if (!fNoHTMLGuess && tchText[0] == '<') {
+      if (StrStrIA(tchText,"<html"))
+        pLexNew = &lexHTML;
+      else
+        pLexNew = &lexXML;
       bFound = TRUE;
     }
   }

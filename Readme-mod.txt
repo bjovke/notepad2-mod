@@ -16,6 +16,9 @@ Notable changes:
 * Improved support for NFO ANSI art
 * Support for replacing Windows Notepad using a clean, unintrusive registry-based method
 * Other various minor changes and tweaks
+* Added Lexilla syntax schemes for Maxima, Stata, SAS, Nim, CIL Assembly, X12 EDI,
+  DataFlex, Hollywood, Raku, F#, Julia, AsciiDoc, GDScript, TOML, Troff/Manpage,
+  Dart, Zig, Nix, SINEX and ANSI Escape Sequences
 
 Supported Operating Systems:
 * Windows 7 SP1, 8, 8.1, 10 and 11, both 32-bit and 64-bit

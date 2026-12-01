@@ -20,6 +20,10 @@ The Notepad2 Source Code
   toolset (MSVC 14.44.35207) and C++17.
   The build uses the Windows 11 SDK 10.0.26100.0 and targets Windows 7
   SP1 as the minimum supported operating system.
+  The Lexilla 5.5.5 upgrade adds configurable syntax schemes for Maxima,
+  Stata, SAS, Nim, CIL Assembly, X12 EDI, DataFlex, Hollywood, Raku, F#,
+  Julia, AsciiDoc, GDScript, TOML, Troff/Manpage, Dart, Zig, Nix, SINEX
+  and ANSI Escape Sequences.
 
 
 Rebuilding from the Source Code

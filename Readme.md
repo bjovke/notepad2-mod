@@ -13,6 +13,9 @@
 * Word auto-completion
 * Syntax highlighting support for AutoHotkey, AutoIt3, AviSynth, Bash, CMake, CoffeeScript,
   Inno Setup, LaTeX, Lua, Markdown, NSIS, Ruby, Tcl, YAML and VHDL scripts
+* Additional Lexilla syntax schemes: Maxima, Stata, SAS, Nim, CIL Assembly, X12 EDI,
+  DataFlex, Hollywood, Raku, F#, Julia, AsciiDoc, GDScript, TOML, Troff/Manpage,
+  Dart, Zig, Nix, SINEX and ANSI Escape Sequences
 * Improved support for NFO ANSI art
 * Support for replacing Windows Notepad using a clean, unintrusive registry-based method
 * Other various minor changes and tweaks
