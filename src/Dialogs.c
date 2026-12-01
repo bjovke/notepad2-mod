@@ -18,7 +18,9 @@
 *
 ******************************************************************************/
 #if !defined(_WIN32_WINNT)
-#define _WIN32_WINNT 0x501
+#define WINVER 0x0601
+#define _WIN32_WINNT 0x0601
+#define NTDDI_VERSION 0x06010000
 #endif
 #include <windows.h>
 #include <commctrl.h>
@@ -27,6 +29,8 @@
 #include <shlwapi.h>
 #include <commdlg.h>
 #include <string.h>
+#include <stdarg.h>
+#include <stdio.h>
 #include "scintilla.h"
 #include "notepad2.h"
 #include "edit.h"
@@ -1064,10 +1068,19 @@ INT_PTR CALLBACK FileMRUDlgProc(HWND hwnd,UINT umsg,WPARAM wParam,LPARAM lParam)
         LVCOLUMN lvc = { LVCF_FMT|LVCF_TEXT, LVCFMT_LEFT, 0, L"", -1, 0, 0, 0 };
 
         LPICONTHREADINFO lpit = (LPVOID)GlobalAlloc(GPTR,sizeof(ICONTHREADINFO));
+        if (lpit == NULL)
+          return FALSE;
         SetProp(hwnd,L"it",(HANDLE)lpit);
         lpit->hwnd = GetDlgItem(hwnd,IDC_FILEMRU);
         lpit->hExitThread = CreateEvent(NULL,TRUE,FALSE,NULL);
         lpit->hTerminatedThread = CreateEvent(NULL,TRUE,TRUE,NULL);
+        if (lpit->hExitThread == NULL || lpit->hTerminatedThread == NULL) {
+          if (lpit->hExitThread) CloseHandle(lpit->hExitThread);
+          if (lpit->hTerminatedThread) CloseHandle(lpit->hTerminatedThread);
+          RemoveProp(hwnd,L"it");
+          GlobalFree(lpit);
+          return FALSE;
+        }
 
         SetWindowLongPtr(hwnd,DWLP_USER,(LONG_PTR)lParam);
 
@@ -1279,7 +1292,9 @@ INT_PTR CALLBACK FileMRUDlgProc(HWND hwnd,UINT umsg,WPARAM wParam,LPARAM lParam)
             ListView_SetItemState(GetDlgItem(hwnd,IDC_FILEMRU),0,LVIS_FOCUSED,LVIS_FOCUSED);
             ListView_SetColumnWidth(GetDlgItem(hwnd,IDC_FILEMRU),0,LVSCW_AUTOSIZE_USEHEADER);
 
-            CreateThread(NULL,0,FileMRUIconThread,(LPVOID)lpit,0,&dwtid);
+            HANDLE hThread = CreateThread(NULL,0,FileMRUIconThread,(LPVOID)lpit,0,&dwtid);
+            if (hThread)
+              CloseHandle(hThread);
           }
           break;
 
@@ -2320,7 +2335,12 @@ INT_PTR InfoBox(int iType,LPCWSTR lpstrSetting,int uidMessage,...)
     return(-1);
 
   ib.lpstrMessage = LocalAlloc(LPTR,1024 * sizeof(WCHAR));
-  wvsprintf(ib.lpstrMessage,wchFormat,(LPVOID)((PUINT_PTR)&uidMessage + 1));
+  if (ib.lpstrMessage == NULL)
+    return(-1);
+  va_list args;
+  va_start(args,uidMessage);
+  _vsnwprintf_s(ib.lpstrMessage,1024,1024-1,wchFormat,args);
+  va_end(args);
   ib.lpstrSetting = (LPWSTR)lpstrSetting;
   ib.bDisableCheckBox = (lstrlen(szIniFile) == 0 || lstrlen(lpstrSetting) == 0 || iMode == 2) ? TRUE : FALSE;
 

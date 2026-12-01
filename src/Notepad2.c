@@ -18,9 +18,12 @@
 *
 ******************************************************************************/
 #if !defined(_WIN32_WINNT)
-#define _WIN32_WINNT 0x501
+#define WINVER 0x0601
+#define _WIN32_WINNT 0x0601
+#define NTDDI_VERSION 0x06010000
 #endif
 #include <windows.h>
+#include <winternl.h>
 #include <commctrl.h>
 #include <shlobj.h>
 #include <shlwapi.h>
@@ -29,6 +32,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <time.h>
+#include <stddef.h>
 #include "scintilla.h"
 #include "scilexer.h"
 #include "notepad2.h"
@@ -39,6 +43,43 @@
 #include "SciCall.h"
 #include "resource.h"
 
+#define NP2_COPYDATA_MAX (64 * 1024)
+
+static BOOL NP2ValidateCopyData(PCOPYDATASTRUCT pcds)
+{
+  if (!pcds || pcds->lpData == NULL ||
+      pcds->dwData != DATA_NOTEPAD2_PARAMS ||
+      pcds->cbData < sizeof(NP2PARAMS) ||
+      pcds->cbData > NP2_COPYDATA_MAX)
+    return FALSE;
+
+  SIZE_T base = (SIZE_T)offsetof(NP2PARAMS, wchData);
+  SIZE_T textBytes = (SIZE_T)pcds->cbData - base;
+  if ((textBytes % sizeof(WCHAR)) != 0)
+    return FALSE;
+
+  LPCWSTR text = (LPCWSTR)((const BYTE*)pcds->lpData + base);
+  SIZE_T textChars = textBytes / sizeof(WCHAR);
+  if (textChars == 0 || text[textChars - 1] != L'\0')
+    return FALSE;
+
+  return TRUE;
+}
+
+static BOOL NP2AddCopyDataText(SIZE_T *pcb, LPCWSTR text)
+{
+  if (!pcb)
+    return FALSE;
+  if (!text)
+    return TRUE;
+
+  SIZE_T textBytes = ((SIZE_T)lstrlen(text) + 1) * sizeof(WCHAR);
+  if (*pcb > NP2_COPYDATA_MAX || textBytes > NP2_COPYDATA_MAX - *pcb)
+    return FALSE;
+
+  *pcb += textBytes;
+  return TRUE;
+}
 
 
 /******************************************************************************
@@ -470,7 +511,7 @@ void __stdcall FoldPerformAction( int ln, int mode, FOLD_ACTION action )
   }
 }
 
-void __stdcall FoldClick( int ln, int mode )
+void __stdcall FoldClick(int ln, int mode)
 {
   static struct {
     int ln;
@@ -566,6 +607,30 @@ void __stdcall FoldAltArrow( int key, int mode )
 //  WinMain()
 //
 //
+typedef NTSTATUS (NTAPI *PFN_RTLGETVERSION)(PRTL_OSVERSIONINFOW);
+
+static BOOL GetWindowsVersion(DWORD *pdwMajorVersion, DWORD *pdwMinorVersion)
+{
+  HMODULE hNtdll = GetModuleHandleW(L"ntdll.dll");
+  if (!hNtdll)
+    return FALSE;
+
+  PFN_RTLGETVERSION pfnRtlGetVersion =
+    (PFN_RTLGETVERSION)(void*)GetProcAddress(hNtdll, "RtlGetVersion");
+  if (!pfnRtlGetVersion)
+    return FALSE;
+
+  RTL_OSVERSIONINFOW osvi;
+  ZeroMemory(&osvi, sizeof(osvi));
+  osvi.dwOSVersionInfoSize = sizeof(osvi);
+  if (pfnRtlGetVersion(&osvi) != 0)
+    return FALSE;
+
+  *pdwMajorVersion = osvi.dwMajorVersion;
+  *pdwMinorVersion = osvi.dwMinorVersion;
+  return TRUE;
+}
+
 int WINAPI WinMain(HINSTANCE hInstance,HINSTANCE hPrevInst,LPSTR lpCmdLine,int nCmdShow)
 {
 
@@ -580,9 +645,12 @@ int WINAPI WinMain(HINSTANCE hInstance,HINSTANCE hPrevInst,LPSTR lpCmdLine,int n
   // Set global variable g_hInstance
   g_hInstance = hInstance;
 
-  // Set the Windows version global variable
-  g_uWinVer = LOWORD(GetVersion());
-  g_uWinVer = MAKEWORD(HIBYTE(g_uWinVer),LOBYTE(g_uWinVer));
+  // Set the Windows version global variable without manifest-dependent GetVersion
+  DWORD dwMajorVersion = 0;
+  DWORD dwMinorVersion = 0;
+  g_uWinVer = GetWindowsVersion(&dwMajorVersion, &dwMinorVersion)
+    ? MAKEWORD((BYTE)dwMinorVersion, (BYTE)dwMajorVersion)
+    : 0;
 
   // Don't keep working directory locked
   GetCurrentDirectory(COUNTOF(g_wchWorkingDirectory),g_wchWorkingDirectory);
@@ -592,8 +660,8 @@ int WINAPI WinMain(HINSTANCE hInstance,HINSTANCE hPrevInst,LPSTR lpCmdLine,int n
 
   SetErrorMode(SEM_FAILCRITICALERRORS|SEM_NOOPENFILEERRORBOX);
 
-  // check if running at least on Windows 2000
-  if (!Is2k()) {
+  // Check if running at least on Windows 7
+  if (!IsW7()) {
     LPVOID lpMsgBuf;
     FormatMessage(
         FORMAT_MESSAGE_ALLOCATE_BUFFER|
@@ -651,17 +719,27 @@ int WINAPI WinMain(HINSTANCE hInstance,HINSTANCE hPrevInst,LPSTR lpCmdLine,int n
     return(0);
 
   // Init OLE and Common Controls
-  OleInitialize(NULL);
+  HRESULT oleResult = OleInitialize(NULL);
+  BOOL bOleInitialized = SUCCEEDED(oleResult);
 
   icex.dwSize = sizeof(INITCOMMONCONTROLSEX);
   icex.dwICC  = ICC_WIN95_CLASSES|ICC_COOL_CLASSES|ICC_BAR_CLASSES|ICC_USEREX_CLASSES;
-  InitCommonControlsEx(&icex);
+  if (!InitCommonControlsEx(&icex)) {
+    if (bOleInitialized)
+      OleUninitialize();
+    return(FALSE);
+  }
 
   msgTaskbarCreated = RegisterWindowMessage(L"TaskbarCreated");
 
   hModUxTheme = LoadLibrary(L"uxtheme.dll");
 
-  Scintilla_RegisterClasses(hInstance);
+  if (!Scintilla_RegisterClasses(hInstance)) {
+    if (bOleInitialized)
+      if (bOleInitialized)
+        OleUninitialize();
+    return(FALSE);
+  }
 
   // Load Settings
   LoadSettings();
@@ -838,6 +916,8 @@ HWND InitInstance(HINSTANCE hInstance,LPSTR pszCmdLine,int nCmdShow)
                NULL,
                hInstance,
                NULL);
+  if (hwndMain == NULL)
+    return(NULL);
 
   if (wi.max)
     nCmdShow = SW_SHOWMAXIMIZED;
@@ -1209,8 +1289,10 @@ LRESULT CALLBACK MainWndProc(HWND hwnd,UINT umsg,WPARAM wParam,LPARAM lParam)
 
         SetDlgItemInt(hwnd,IDC_REUSELOCK,GetTickCount(),FALSE);
 
-        if (pcds->dwData == DATA_NOTEPAD2_PARAMS) {
+        if (NP2ValidateCopyData(pcds)) {
           LPNP2PARAMS params = LocalAlloc(LPTR,pcds->cbData);
+          if (params == NULL)
+            return TRUE;
           CopyMemory(params,pcds->lpData,pcds->cbData);
 
           if (params->flagLexerSpecified)
@@ -1269,7 +1351,11 @@ LRESULT CALLBACK MainWndProc(HWND hwnd,UINT umsg,WPARAM wParam,LPARAM lParam)
               if (params->flagLexerSpecified) {
                 if (params->iInitialLexer < 0) {
                   WCHAR wchExt[32] = L".";
-                  lstrcpyn(CharNext(wchExt),StrEnd(&params->wchData)+1,30);
+                  LPCWSTR scheme = StrEnd(&params->wchData);
+                  if (scheme)
+                    scheme++;
+                  if (scheme)
+                    lstrcpyn(CharNext(wchExt),scheme,30);
                   Style_SetLexerFromName(hwndEdit,&params->wchData,wchExt);
                 }
                 else if (params->iInitialLexer >=0 && params->iInitialLexer < NUMLEXERS)
@@ -1277,7 +1363,16 @@ LRESULT CALLBACK MainWndProc(HWND hwnd,UINT umsg,WPARAM wParam,LPARAM lParam)
               }
 
               if (params->flagTitleExcerpt) {
-                lstrcpyn(szTitleExcerpt,StrEnd(&params->wchData)+1,COUNTOF(szTitleExcerpt));
+                LPCWSTR title = StrEnd(&params->wchData);
+                if (title)
+                  title++;
+                if (params->flagLexerSpecified && params->iInitialLexer < 0 && title) {
+                  title = StrEnd(title);
+                  if (title)
+                    title++;
+                }
+                if (title)
+                  lstrcpyn(szTitleExcerpt,title,COUNTOF(szTitleExcerpt));
                 SetWindowTitle(hwnd,uidsAppTitle,fIsElevated,IDS_UNTITLED,szCurFile,
                   iPathNameFormat,bModified || iEncoding != iOriginalEncoding,
                   IDS_READONLY,bReadOnly,szTitleExcerpt);
@@ -1645,6 +1740,8 @@ LRESULT MsgCreate(HWND hwnd,WPARAM wParam,LPARAM lParam)
                     (HMENU)IDC_EDITFRAME,
                     hInstance,
                     NULL);
+  if (hwndEditFrame == NULL)
+    return(FALSE);
 
   if (PrivateIsAppThemed()) {
 
@@ -1765,6 +1862,8 @@ void CreateBars(HWND hwnd,HINSTANCE hInstance)
 
   hwndToolbar = CreateWindowEx(0,TOOLBARCLASSNAME,NULL,dwToolbarStyle,
                                0,0,0,0,hwnd,(HMENU)IDC_TOOLBAR,hInstance,NULL);
+  if (hwndToolbar == NULL)
+    return;
 
   SendMessage(hwndToolbar,TB_BUTTONSTRUCTSIZE,(WPARAM)sizeof(TBBUTTON),0);
 
@@ -1875,10 +1974,14 @@ void CreateBars(HWND hwnd,HINSTANCE hInstance)
     dwStatusbarStyle |= WS_VISIBLE;
 
   hwndStatus = CreateStatusWindow(dwStatusbarStyle,NULL,hwnd,IDC_STATUSBAR);
+  if (hwndStatus == NULL)
+    return;
 
   // Create ReBar and add Toolbar
   hwndReBar = CreateWindowEx(WS_EX_TOOLWINDOW,REBARCLASSNAME,NULL,dwReBarStyle,
                              0,0,0,0,hwnd,(HMENU)IDC_REBAR,hInstance,NULL);
+  if (hwndReBar == NULL)
+    return;
 
   rbi.cbSize = sizeof(REBARINFO);
   rbi.fMask  = 0;
@@ -7347,7 +7450,7 @@ BOOL ActivatePrevInst()
       if (IsWindowEnabled(hwnd))
       {
         LPNP2PARAMS params;
-        DWORD cb = sizeof(NP2PARAMS);
+        SIZE_T cb = sizeof(NP2PARAMS);
 
         // Make sure the previous window won't pop up a change notification message
         //SendMessage(hwnd,WM_CHANGENOTIFYCLEAR,0,0);
@@ -7362,10 +7465,17 @@ BOOL ActivatePrevInst()
 
         SetForegroundWindow(hwnd);
 
-        if (lpSchemeArg)
-          cb += (lstrlen(lpSchemeArg) + 1) * sizeof(WCHAR);
+        if (!NP2AddCopyDataText(&cb,lpSchemeArg))
+          return(FALSE);
 
         params = GlobalAlloc(GPTR,cb);
+        if (!params)
+          return(FALSE);
+        SIZE_T cbAllocated = (SIZE_T)GlobalSize(params);
+        if (cbAllocated < cb || cbAllocated > NP2_COPYDATA_MAX) {
+          GlobalFree(params);
+          return(FALSE);
+        }
         params->flagFileSpecified = FALSE;
         params->flagChangeNotify = 0;
         params->flagQuietCreate = FALSE;
@@ -7386,7 +7496,7 @@ BOOL ActivatePrevInst()
         params->flagTitleExcerpt = 0;
 
         cds.dwData = DATA_NOTEPAD2_PARAMS;
-        cds.cbData = (DWORD)GlobalSize(params);
+        cds.cbData = (DWORD)cbAllocated;
         cds.lpData = params;
 
         SendMessage(hwnd,WM_COPYDATA,(WPARAM)NULL,(LPARAM)&cds);
@@ -7437,7 +7547,7 @@ BOOL ActivatePrevInst()
         // lpFileArg is at least MAX_PATH+2 bytes
         WCHAR tchTmp[MAX_PATH];
         LPNP2PARAMS params;
-        DWORD cb = sizeof(NP2PARAMS);
+        SIZE_T cb = sizeof(NP2PARAMS);
         int cchTitleExcerpt;
 
         ExpandEnvironmentStringsEx(lpFileArg,(DWORD)GlobalSize(lpFileArg)/sizeof(WCHAR));
@@ -7456,23 +7566,35 @@ BOOL ActivatePrevInst()
         else if (SearchPath(NULL,lpFileArg,NULL,COUNTOF(tchTmp),tchTmp,NULL))
           lstrcpy(lpFileArg,tchTmp);
 
-        cb += (lstrlen(lpFileArg) + 1) * sizeof(WCHAR);
-
-        if (lpSchemeArg)
-          cb += (lstrlen(lpSchemeArg) + 1) * sizeof(WCHAR);
-
         cchTitleExcerpt = lstrlen(szTitleExcerpt);
-        if (cchTitleExcerpt)
-          cb += (cchTitleExcerpt + 1) * sizeof(WCHAR);
+        if (!NP2AddCopyDataText(&cb,lpFileArg))
+          return(FALSE);
+        if (!NP2AddCopyDataText(&cb,lpSchemeArg))
+          return(FALSE);
+        if (cchTitleExcerpt && !NP2AddCopyDataText(&cb,szTitleExcerpt))
+          return(FALSE);
 
         params = GlobalAlloc(GPTR,cb);
+        if (!params)
+          return(FALSE);
+        SIZE_T cbAllocated = (SIZE_T)GlobalSize(params);
+        if (cbAllocated < cb || cbAllocated > NP2_COPYDATA_MAX) {
+          GlobalFree(params);
+          return(FALSE);
+        }
         params->flagFileSpecified = TRUE;
         lstrcpy(&params->wchData,lpFileArg);
         params->flagChangeNotify = flagChangeNotify;
         params->flagQuietCreate = flagQuietCreate;
         params->flagLexerSpecified = flagLexerSpecified;
+        LPWSTR next = &params->wchData;
+        lstrcpy(next,lpFileArg);
+        next = StrEnd(next);
+        next++;
         if (flagLexerSpecified && lpSchemeArg) {
-          lstrcpy(StrEnd(&params->wchData)+1,lpSchemeArg);
+          lstrcpy(next,lpSchemeArg);
+          next = StrEnd(next);
+          next++;
           params->iInitialLexer = -1;
         }
         else
@@ -7486,14 +7608,14 @@ BOOL ActivatePrevInst()
         params->flagSetEOLMode = flagSetEOLMode;
 
         if (cchTitleExcerpt) {
-          lstrcpy(StrEnd(&params->wchData)+1,szTitleExcerpt);
+          lstrcpy(next,szTitleExcerpt);
           params->flagTitleExcerpt = 1;
         }
         else
           params->flagTitleExcerpt = 0;
 
         cds.dwData = DATA_NOTEPAD2_PARAMS;
-        cds.cbData = (DWORD)GlobalSize(params);
+        cds.cbData = (DWORD)cbAllocated;
         cds.lpData = params;
 
         SendMessage(hwnd,WM_COPYDATA,(WPARAM)NULL,(LPARAM)&cds);
@@ -7533,6 +7655,12 @@ BOOL RelaunchMultiInst() {
     LPWSTR lpCmdLineNew = StrDup(GetCommandLine());
     LPWSTR lp1 = LocalAlloc(LPTR,sizeof(WCHAR)*(lstrlen(lpCmdLineNew) + 1));
     LPWSTR lp2 = LocalAlloc(LPTR,sizeof(WCHAR)*(lstrlen(lpCmdLineNew) + 1));
+    if (!lpCmdLineNew || !lp1 || !lp2) {
+      if (lp1) LocalFree(lp1);
+      if (lp2) LocalFree(lp2);
+      if (lpCmdLineNew) LocalFree(lpCmdLineNew);
+      return(FALSE);
+    }
 
     StrTab2Space(lpCmdLineNew);
     lstrcpy(lpCmdLineNew + cchiFileList,L"");
@@ -7555,8 +7683,13 @@ BOOL RelaunchMultiInst() {
       si.cb = sizeof(STARTUPINFO);
       ZeroMemory(&pi,sizeof(PROCESS_INFORMATION));
 
-      CreateProcess(NULL,lpCmdLineNew,NULL,NULL,FALSE,0,NULL,g_wchWorkingDirectory,&si,&pi);
+      if (CreateProcess(NULL,lpCmdLineNew,NULL,NULL,FALSE,0,NULL,g_wchWorkingDirectory,&si,&pi)) {
+        CloseHandle(pi.hThread);
+        CloseHandle(pi.hProcess);
+      }
     }
+    LocalFree(lp1);
+    LocalFree(lp2);
     LocalFree(lpCmdLineNew);
     LocalFree(lp1);
     LocalFree(lp2);
@@ -7597,6 +7730,11 @@ BOOL RelaunchElevated() {
     lpCmdLine = GetCommandLine();
     lpArg1 = LocalAlloc(LPTR,sizeof(WCHAR)*(lstrlen(lpCmdLine) + 1));
     lpArg2 = LocalAlloc(LPTR,sizeof(WCHAR)*(lstrlen(lpCmdLine) + 1));
+    if (!lpArg1 || !lpArg2) {
+      if (lpArg1) LocalFree(lpArg1);
+      if (lpArg2) LocalFree(lpArg2);
+      return(FALSE);
+    }
     ExtractFirstArgument(lpCmdLine,lpArg1,lpArg2);
 
     if (lstrlen(lpArg1)) {
@@ -7611,7 +7749,12 @@ BOOL RelaunchElevated() {
       sei.lpDirectory = g_wchWorkingDirectory;
       sei.nShow = si.wShowWindow;
 
-      ShellExecuteEx(&sei);
+      if (!ShellExecuteEx(&sei)) {
+        dwLastIOError = GetLastError();
+        LocalFree(lpArg1);
+        LocalFree(lpArg2);
+        return(FALSE);
+      }
     }
 
     LocalFree(lpArg1);

@@ -18,7 +18,9 @@
 *
 ******************************************************************************/
 #if !defined(_WIN32_WINNT)
-#define _WIN32_WINNT 0x501
+#define WINVER 0x0601
+#define _WIN32_WINNT 0x0601
+#define NTDDI_VERSION 0x06010000
 #endif
 #include <windows.h>
 #include <commctrl.h>
@@ -70,6 +72,8 @@ BOOL DirList_Init(HWND hwnd,LPCWSTR pszHeader)
 
   // Allocate DirListData Property
   LPDLDATA lpdl = (LPVOID)GlobalAlloc(GPTR,sizeof(DLDATA));
+  if (lpdl == NULL)
+    return FALSE;
   SetProp(hwnd,pDirListProp,(HANDLE)lpdl);
 
   // Setup dl
@@ -105,6 +109,13 @@ BOOL DirList_Init(HWND hwnd,LPCWSTR pszHeader)
   // Icon thread control
   lpdl->hExitThread = CreateEvent(NULL,TRUE,FALSE,NULL);
   lpdl->hTerminatedThread = CreateEvent(NULL,TRUE,TRUE,NULL);
+  if (lpdl->hExitThread == NULL || lpdl->hTerminatedThread == NULL) {
+    if (lpdl->hExitThread) CloseHandle(lpdl->hExitThread);
+    if (lpdl->hTerminatedThread) CloseHandle(lpdl->hTerminatedThread);
+    RemoveProp(hwnd,pDirListProp);
+    GlobalFree(lpdl);
+    return FALSE;
+  }
 
   lvc;
   pszHeader;
@@ -162,7 +173,9 @@ BOOL DirList_StartIconThread(HWND hwnd)
   ResetEvent(lpdl->hExitThread);
   //ResetEvent(lpdl->hTerminatedThread);
 
-  CreateThread(NULL,0,DirList_IconThread,(LPVOID)lpdl,0,&dwtid);
+  HANDLE hThread = CreateThread(NULL,0,DirList_IconThread,(LPVOID)lpdl,0,&dwtid);
+  if (hThread)
+    CloseHandle(hThread);
 
   return TRUE;
 
@@ -1482,6 +1495,8 @@ LPITEMIDLIST IL_Create(LPCITEMIDLIST pidl1,UINT cb1,
 
   // Allocate Memory
   pidl = CoTaskMemAlloc(cb1 + cb2);
+  if (pidl == NULL)
+    return NULL;
 
   // Init new ITEMIDLIST
   if (pidl1)

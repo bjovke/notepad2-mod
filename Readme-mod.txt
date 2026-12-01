@@ -2,7 +2,8 @@ This version of Notepad2 has been modified from Florian Balmer's original
 version using patches by Kai Liu and others.
 
 This build is compiled solely with Visual Studio 2026
-(v145 platform toolset, MSVC 19.52.37029).
+(v143 platform toolset, MSVC 19.44.35207).
+It uses the Windows 11 SDK 10.0.26100.0 and targets Windows 7 SP1 or later.
 It uses Scintilla 5.6.9 and Lexilla 5.5.5, with the custom AutoHotkey lexer retained.
 
 Notable changes:
@@ -17,7 +18,7 @@ Notable changes:
 * Other various minor changes and tweaks
 
 Supported Operating Systems:
-* XP (SP3, SP2 might or might not work), Vista, 7, 8, 8.1 and 10 both 32-bit and 64-bit
+* Windows 7 SP1, 8, 8.1, 10 and 11, both 32-bit and 64-bit
 
 Contributors:
 * Kai Liu

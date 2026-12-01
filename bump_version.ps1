@@ -1,8 +1,7 @@
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory = $true)]
     [ValidateSet("major", "minor", "patch")]
-    [string]$Kind
+    [string]$Kind = "patch"
 )
 
 $ErrorActionPreference = "Stop"
@@ -11,7 +10,7 @@ $versionFile = Join-Path $repoRoot "src\Version.h"
 
 $content = [System.IO.File]::ReadAllText($versionFile)
 $values = @{}
-foreach ($name in @("MAJOR", "MINOR", "BUILD")) {
+foreach ($name in @("MAJOR", "MINOR", "PATCH")) {
     $match = [regex]::Match($content, "(?m)^#define\s+VERSION_$name\s+(\d+)\s*$")
     if (-not $match.Success) {
         throw "Unable to find VERSION_$name in $versionFile"
@@ -19,24 +18,24 @@ foreach ($name in @("MAJOR", "MINOR", "BUILD")) {
     $values[$name] = [int]$match.Groups[1].Value
 }
 
-$oldVersion = "{0}.{1}.{2}" -f $values["MAJOR"], $values["MINOR"], $values["BUILD"]
+$oldVersion = "{0}.{1}.{2}" -f $values["MAJOR"], $values["MINOR"], $values["PATCH"]
 switch ($Kind.ToLowerInvariant()) {
     "major" {
         $values["MAJOR"]++
         $values["MINOR"] = 0
-        $values["BUILD"] = 0
+        $values["PATCH"] = 0
     }
     "minor" {
         $values["MINOR"]++
-        $values["BUILD"] = 0
+        $values["PATCH"] = 0
     }
     "patch" {
-        $values["BUILD"]++
+        $values["PATCH"]++
     }
 }
-$newVersion = "{0}.{1}.{2}" -f $values["MAJOR"], $values["MINOR"], $values["BUILD"]
+$newVersion = "{0}.{1}.{2}" -f $values["MAJOR"], $values["MINOR"], $values["PATCH"]
 
-foreach ($name in @("MAJOR", "MINOR", "BUILD")) {
+foreach ($name in @("MAJOR", "MINOR", "PATCH")) {
     $content = [regex]::Replace(
         $content,
         "(?m)^#define\s+VERSION_$name\s+\d+\s*$",

@@ -19,7 +19,9 @@
 *
 ******************************************************************************/
 #if !defined(_WIN32_WINNT)
-#define _WIN32_WINNT 0x501
+#define WINVER 0x0601
+#define _WIN32_WINNT 0x0601
+#define NTDDI_VERSION 0x06010000
 #endif
 #include <windows.h>
 #include <commctrl.h>
@@ -347,7 +349,9 @@ extern "C" BOOL EditPrint(HWND hwnd,LPCWSTR pszDocTitle,LPCWSTR pszPageFormat)
       // Display current page number in Statusbar
       StatusUpdatePrintPage(pageNum);
 
-      StartPage(hdc);
+      if (StartPage(hdc) <= 0) {
+        break;
+      }
 
       SetTextColor(hdc, RGB(0,0,0));
       SetBkColor(hdc, RGB(255,255,255));
@@ -390,7 +394,12 @@ extern "C" BOOL EditPrint(HWND hwnd,LPCWSTR pszDocTitle,LPCWSTR pszPageFormat)
     frPrint.chrg.cpMin = lengthPrinted;
     frPrint.chrg.cpMax = lengthDoc;
 
-    lengthPrinted = (int)SendMessage(hwnd, SCI_FORMATRANGE, printPage, (LPARAM)&frPrint);
+    int previousLengthPrinted = lengthPrinted;
+    int nextLengthPrinted = (int)SendMessage(hwnd, SCI_FORMATRANGE, printPage, (LPARAM)&frPrint);
+    if (nextLengthPrinted <= previousLengthPrinted || nextLengthPrinted > lengthDoc) {
+      break;
+    }
+    lengthPrinted = nextLengthPrinted;
 
     if (printPage) {
       SetTextColor(hdc, RGB(0,0,0));
@@ -418,7 +427,9 @@ extern "C" BOOL EditPrint(HWND hwnd,LPCWSTR pszDocTitle,LPCWSTR pszPageFormat)
         DeleteObject(pen);
       }
 
-      EndPage(hdc);
+      if (EndPage(hdc) <= 0) {
+        break;
+      }
     }
     pageNum++;
 

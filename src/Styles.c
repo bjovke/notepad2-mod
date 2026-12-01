@@ -18,7 +18,9 @@
 *
 ******************************************************************************/
 #if !defined(_WIN32_WINNT)
-#define _WIN32_WINNT 0x501
+#define WINVER 0x0601
+#define _WIN32_WINNT 0x0601
+#define NTDDI_VERSION 0x06010000
 #endif
 #include <windows.h>
 #include <commctrl.h>
@@ -2844,9 +2846,8 @@ void Style_SetLexer(HWND hwnd,PEDITLEXER pLexNew)
     const char *pszLexerName = LexerNameFromID(pLexNew->iLexer);
     if (pszLexerName) {
       ILexer5 *pLexer = CreateLexer(pszLexerName);
-      SendMessage(hwnd,SCI_SETILEXER,0,(LPARAM)pLexer);
-    } else {
-      SendMessage(hwnd,SCI_SETILEXER,0,0);
+      if (pLexer)
+        SendMessage(hwnd,SCI_SETILEXER,0,(LPARAM)pLexer);
     }
   }
 
@@ -4873,16 +4874,43 @@ INT_PTR CALLBACK Style_ConfigDlgProc(HWND hwnd,UINT umsg,WPARAM wParam,LPARAM lP
 void Style_ConfigDlg(HWND hwnd)
 {
 
-  WCHAR *StyleBackup[1024];
+  WCHAR **StyleBackup;
   int c,cItems,i,iLexer;
 
   // Backup Styles
+  cItems = 0;
+  for (iLexer = 0; iLexer < NUMLEXERS; iLexer++) {
+    cItems++;
+    i = 0;
+    while (pLexArray[iLexer]->Styles[i].iStyle != -1) {
+      cItems++;
+      i++;
+    }
+  }
+  if ((SIZE_T)cItems > ((SIZE_T)-1) / sizeof(WCHAR*))
+    return;
+  StyleBackup = (WCHAR**)LocalAlloc(LPTR,(SIZE_T)cItems * sizeof(WCHAR*));
+  if (StyleBackup == NULL)
+    return;
+
   c = 0;
   for (iLexer = 0; iLexer < NUMLEXERS; iLexer++) {
     StyleBackup[c++] = StrDup(pLexArray[iLexer]->szExtensions);
+    if (StyleBackup[c-1] == NULL) {
+      for (int cleanup = 0; cleanup < c-1; cleanup++)
+        if (StyleBackup[cleanup]) LocalFree(StyleBackup[cleanup]);
+      LocalFree(StyleBackup);
+      return;
+    }
     i = 0;
     while (pLexArray[iLexer]->Styles[i].iStyle != -1) {
       StyleBackup[c++] = StrDup(pLexArray[iLexer]->Styles[i].szValue);
+      if (StyleBackup[c-1] == NULL) {
+        for (int cleanup = 0; cleanup < c-1; cleanup++)
+          if (StyleBackup[cleanup]) LocalFree(StyleBackup[cleanup]);
+        LocalFree(StyleBackup);
+        return;
+      }
       i++;
     }
   }
@@ -4913,8 +4941,11 @@ void Style_ConfigDlg(HWND hwnd)
     }
   }
 
-  for (c = 0; c < cItems; c++)
-    LocalFree(StyleBackup[c]);
+  for (c = 0; c < cItems; c++) {
+    if (StyleBackup[c])
+      LocalFree(StyleBackup[c]);
+  }
+  LocalFree(StyleBackup);
 
   // Apply new (or previous) Styles
   Style_SetLexer(hwnd,pLexCurrent);

@@ -80,7 +80,7 @@ DeclareSciCallV2(SetSel, SETSEL, int, anchorPos, int, currentPos);
 DeclareSciCallV1(GotoPos, GOTOPOS, int, position);
 DeclareSciCallV1(GotoLine, GOTOLINE, int, line);
 DeclareSciCallR0(GetCurrentPos, GETCURRENTPOS, int);
-DeclareSciCallR1(LineFromPosition, LINEFROMPOSITION, int, int, position);
+DeclareSciCallR1(LineFromPosition, LINEFROMPOSITION, int, Sci_Position, position);
 
 
 //=============================================================================
@@ -131,12 +131,12 @@ DeclareSciCallV2(MarkerSetBack, MARKERSETBACK, int, markerNumber, COLORREF, colo
 //
 //
 DeclareSciCallR1(GetLineVisible, GETLINEVISIBLE, BOOL, int, line);
-DeclareSciCallR1(GetFoldLevel, GETFOLDLEVEL, int, int, line);
+DeclareSciCallR1(GetFoldLevel, GETFOLDLEVEL, int, Sci_Position, line);
 DeclareSciCallV1(SetFoldFlags, SETFOLDFLAGS, int, flags);
-DeclareSciCallR1(GetFoldParent, GETFOLDPARENT, int, int, line);
-DeclareSciCallR1(GetFoldExpanded, GETFOLDEXPANDED, int, int, line);
-DeclareSciCallV1(ToggleFold, TOGGLEFOLD, int, line);
-DeclareSciCallV1(EnsureVisible, ENSUREVISIBLE, int, line);
+DeclareSciCallR1(GetFoldParent, GETFOLDPARENT, int, Sci_Position, line);
+DeclareSciCallR1(GetFoldExpanded, GETFOLDEXPANDED, int, Sci_Position, line);
+DeclareSciCallV1(ToggleFold, TOGGLEFOLD, Sci_Position, line);
+DeclareSciCallV1(EnsureVisible, ENSUREVISIBLE, Sci_Position, line);
 
 
 //=============================================================================

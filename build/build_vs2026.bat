@@ -135,7 +135,7 @@ EXIT /B
 :SUBMSVC
 ECHO.
 TITLE Building Notepad2-mod with MSVC2026 - %~1 "%~2|%~3"...
-"MSBuild.exe" /nologo Notepad2.sln /t:%~1 /p:Configuration=%~2;Platform=%~3^
+"MSBuild.exe" /nologo Notepad2.sln /t:%~1 /p:Configuration=%~2;Platform=%~3;VCToolsVersion=14.44.35207^
  /consoleloggerparameters:Verbosity=minimal /maxcpucount /nodeReuse:true
 IF %ERRORLEVEL% NEQ 0 CALL :SUBMSG "ERROR" "Compilation failed!"
 EXIT /B

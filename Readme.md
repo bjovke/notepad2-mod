@@ -19,7 +19,7 @@
 
 ## Supported Operating Systems:
 
-* XP (SP3, SP2 might or might not work), Vista, 7, 8, 8.1 and 10 both 32-bit and 64-bit
+* Windows 7 SP1, 8, 8.1, 10 and 11, both 32-bit and 64-bit
 
 ## [Screenshots](https://xhmikosr.github.io/notepad2-mod/screenshots)
 
@@ -49,5 +49,6 @@
 * <kbd>Ctrl+Alt+Shift+F2</kbd> Expand selection to previous match.
 * <kbd>Ctrl+Shift+Enter</kbd>  New line with toggled auto indent option.
 
-Notepad2-mod is built solely with Visual Studio 2026 (v145, MSVC 19.52.37029).
+Notepad2-mod is built with Visual Studio 2026 using the v143 platform toolset (MSVC 19.44.35207).
+It uses the Windows 11 SDK 10.0.26100.0 and targets Windows 7 SP1 or later.
 The editing component is Scintilla 5.6.9 with Lexilla 5.5.5 lexers.

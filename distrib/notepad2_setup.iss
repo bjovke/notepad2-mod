@@ -37,11 +37,11 @@
 
 #define VerMajor
 #define VerMinor
-#define VerBuild
+#define VerPatch
 #define VerRevision
 
-#expr ParseVersion(bindir + "\Release_x86\Notepad2.exe", VerMajor, VerMinor, VerBuild, VerRevision)
-#define app_version   str(VerMajor) + "." + str(VerMinor) + "." + str(VerBuild) + "." + str(VerRevision)
+#expr ParseVersion(bindir + "\Release_x86\Notepad2.exe", VerMajor, VerMinor, VerPatch, VerRevision)
+#define app_version   str(VerMajor) + "." + str(VerMinor) + "." + str(VerPatch) + "." + str(VerRevision)
 #define app_name      "Notepad2-mod"
 #define app_copyright "Copyright (c) 2004-2026, Florian Balmer et al."
 #define quick_launch  "{userappdata}\Microsoft\Internet Explorer\Quick Launch"
@@ -86,7 +86,7 @@ DisableProgramGroupPage=yes
 DisableReadyPage=yes
 DisableWelcomePage=yes
 AllowCancelDuringInstall=no
-MinVersion=6.1
+MinVersion=6.1sp1
 ArchitecturesAllowed=x86 x64
 ArchitecturesInstallIn64BitMode=x64
 #ifexist "..\signinfo.txt"

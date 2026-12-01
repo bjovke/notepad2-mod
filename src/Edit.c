@@ -18,7 +18,9 @@
 *
 ******************************************************************************/
 #if !defined(_WIN32_WINNT)
-#define _WIN32_WINNT 0x501
+#define WINVER 0x0601
+#define _WIN32_WINNT 0x0601
+#define NTDDI_VERSION 0x06010000
 #endif
 #include <windows.h>
 #include <shlwapi.h>
@@ -37,6 +39,19 @@
 #include "resource.h"
 #include "SciCall.h"
 
+static WCHAR EditLowerWideChar(WCHAR ch)
+{
+  WCHAR value[2] = { ch, L'\0' };
+  CharLowerBuffW(value, 1);
+  return value[0];
+}
+
+static WCHAR EditUpperWideChar(WCHAR ch)
+{
+  WCHAR value[2] = { ch, L'\0' };
+  CharUpperBuffW(value, 1);
+  return value[0];
+}
 
 extern HWND  hwndMain;
 extern HWND  hwndEdit;
@@ -450,7 +465,15 @@ char* EditGetClipboardText(HWND hwnd)
     return(NULL);
 
   hmem = GetClipboardData(CF_UNICODETEXT);
+  if (hmem == NULL) {
+    CloseClipboard();
+    return(NULL);
+  }
   pwch = GlobalLock(hmem);
+  if (pwch == NULL) {
+    CloseClipboard();
+    return(NULL);
+  }
 
   wlen = lstrlenW(pwch);
 
@@ -523,16 +546,16 @@ BOOL EditCopyAppend(HWND hwnd)
 
   UINT  uCodePage;
 
-  int iCurPos;
-  int iAnchorPos;
+  Sci_Position iCurPos;
+  Sci_Position iAnchorPos;
 
   if (!IsClipboardFormatAvailable(CF_UNICODETEXT)) {
     SendMessage(hwnd,SCI_COPY,0,0);
     return(TRUE);
   }
 
-  iCurPos    = (int)SendMessage(hwnd,SCI_GETCURRENTPOS,0,0);
-  iAnchorPos = (int)SendMessage(hwnd,SCI_GETANCHOR,0,0);
+  iCurPos    = (Sci_Position)SendMessage(hwnd,SCI_GETCURRENTPOS,0,0);
+  iAnchorPos = (Sci_Position)SendMessage(hwnd,SCI_GETANCHOR,0,0);
 
   if (iCurPos != iAnchorPos) {
 
@@ -542,19 +565,25 @@ BOOL EditCopyAppend(HWND hwnd)
     }
 
     else {
-      int iSelCount =
-        (int)SendMessage(hwnd,SCI_GETSELECTIONEND,0,0) -
-        (int)SendMessage(hwnd,SCI_GETSELECTIONSTART,0,0);
-
-      pszText = LocalAlloc(LPTR,iSelCount + 1);
+      SIZE_T iSelCount = (SIZE_T)SendMessage(hwnd,SCI_GETSELTEXT,0,0);
+      if (iSelCount == 0) {
+        return(FALSE);
+      }
+      pszText = LocalAlloc(LPTR,iSelCount);
+      if (pszText == NULL) {
+        return(FALSE);
+      }
       (int)SendMessage(hwnd,SCI_GETSELTEXT,0,(LPARAM)pszText);
     }
   }
 
   else {
-    int cchText = (int)SendMessage(hwnd,SCI_GETLENGTH,0,0);
-    pszText = LocalAlloc(LPTR,cchText + 1);
-    SendMessage(hwnd,SCI_GETTEXT,(int)LocalSize(pszText),(LPARAM)pszText);
+    SIZE_T cchText = (SIZE_T)SendMessage(hwnd,SCI_GETLENGTH,0,0) + 1;
+    pszText = LocalAlloc(LPTR,cchText);
+    if (pszText == NULL) {
+      return(FALSE);
+    }
+    SendMessage(hwnd,SCI_GETTEXT,(WPARAM)cchText,(LPARAM)pszText);
   }
 
   uCodePage = (SendMessage(hwnd,SCI_GETCODEPAGE,0,0) == SC_CP_UTF8) ? CP_UTF8 : CP_ACP;
@@ -578,10 +607,28 @@ BOOL EditCopyAppend(HWND hwnd)
 
   hOld   = GetClipboardData(CF_UNICODETEXT);
   pszOld = GlobalLock(hOld);
+  if (pszOld == NULL) {
+    CloseClipboard();
+    LocalFree(pszTextW);
+    return(FALSE);
+  }
 
   hNew = GlobalAlloc(GMEM_MOVEABLE|GMEM_ZEROINIT,
            sizeof(WCHAR) * (lstrlen(pszOld) + lstrlen(pszTextW) + 1));
+  if (hNew == NULL) {
+    GlobalUnlock(hOld);
+    CloseClipboard();
+    LocalFree(pszTextW);
+    return(FALSE);
+  }
   pszNew = GlobalLock(hNew);
+  if (pszNew == NULL) {
+    GlobalFree(hNew);
+    GlobalUnlock(hOld);
+    CloseClipboard();
+    LocalFree(pszTextW);
+    return(FALSE);
+  }
 
   lstrcpy(pszNew,pszOld);
   lstrcat(pszNew,pszTextW);
@@ -590,7 +637,8 @@ BOOL EditCopyAppend(HWND hwnd)
   GlobalUnlock(hOld);
 
   EmptyClipboard();
-  SetClipboardData(CF_UNICODETEXT,hNew);
+  if (SetClipboardData(CF_UNICODETEXT,hNew) == NULL)
+    GlobalFree(hNew);
   CloseClipboard();
 
   return(TRUE);
@@ -1226,12 +1274,23 @@ BOOL EditLoadFile(
   }
 
   // calculate buffer limit
-  dwFileSize = GetFileSize(hFile,NULL);
+  LARGE_INTEGER fileSize;
+  if (!GetFileSizeEx(hFile,&fileSize) ||
+      fileSize.QuadPart < 0 ||
+      fileSize.QuadPart > (LONGLONG)(MAXDWORD - 10)) {
+    dwLastIOError = GetLastError();
+    CloseHandle(hFile);
+    iSrcEncoding = -1;
+    iWeakSrcEncoding = -1;
+    return FALSE;
+  }
+  dwFileSize = (DWORD)fileSize.QuadPart;
   dwBufSize  = dwFileSize + 10;
 
   // Check if a warning message should be displayed for large files
   dwFileSizeLimit = IniGetInt(L"Settings2",L"FileLoadWarningMB",1);
-  if (dwFileSizeLimit != 0 && dwFileSizeLimit * 1024 * 1024 < dwFileSize) {
+  ULONGLONG dwFileSizeLimitBytes = (ULONGLONG)dwFileSizeLimit * 1024 * 1024;
+  if (dwFileSizeLimit != 0 && dwFileSizeLimitBytes < (ULONGLONG)dwFileSize) {
     if (InfoBox(MBYESNO,L"MsgFileSizeWarning",IDS_WARNLOADBIGFILE) != IDYES) {
       CloseHandle(hFile);
       *pbFileTooBig = TRUE;
@@ -1242,6 +1301,13 @@ BOOL EditLoadFile(
   }
 
   lpData = GlobalAlloc(GPTR,dwBufSize);
+  if (lpData == NULL) {
+    dwLastIOError = GetLastError();
+    CloseHandle(hFile);
+    iSrcEncoding = -1;
+    iWeakSrcEncoding = -1;
+    return FALSE;
+  }
   bReadSuccess = ReadFile(hFile,lpData,(DWORD)GlobalSize(lpData)-2,&cbData,NULL);
   dwLastIOError = GetLastError();
   CloseHandle(hFile);
@@ -1313,7 +1379,13 @@ BOOL EditLoadFile(
         *iEncoding = CPI_UNICODE;
     }
 
-    lpDataUTF8 = GlobalAlloc(GPTR,(cbData * 3) + 2);
+    lpDataUTF8 = GlobalAlloc(GPTR,(SIZE_T)cbData * 3 + 2);
+    if (lpDataUTF8 == NULL) {
+      GlobalFree(lpData);
+      iSrcEncoding = -1;
+      iWeakSrcEncoding = -1;
+      return FALSE;
+    }
     cbData = WideCharToMultiByte(CP_UTF8,0,(bBOM) ? (LPWSTR)lpData + 1 : (LPWSTR)lpData,
               (bBOM) ? (cbData)/sizeof(WCHAR) : cbData/sizeof(WCHAR) + 1,lpDataUTF8,(int)GlobalSize(lpDataUTF8),NULL,NULL);
 
@@ -1392,11 +1464,23 @@ BOOL EditLoadFile(
 
         uCodePage  = mEncoding[*iEncoding].uCodePage;
 
-        lpDataWide = GlobalAlloc(GPTR,cbData * 2 + 16);
+        lpDataWide = GlobalAlloc(GPTR,(SIZE_T)cbData * 2 + 16);
+        if (lpDataWide == NULL) {
+          GlobalFree(lpData);
+          iSrcEncoding = -1;
+          iWeakSrcEncoding = -1;
+          return FALSE;
+        }
         cbDataWide = MultiByteToWideChar(uCodePage,0,lpData,cbData,lpDataWide,(int)GlobalSize(lpDataWide)/sizeof(WCHAR));
 
         GlobalFree(lpData);
-        lpData = GlobalAlloc(GPTR,cbDataWide * 3 + 16);
+        lpData = GlobalAlloc(GPTR,(SIZE_T)cbDataWide * 3 + 16);
+        if (lpData == NULL) {
+          GlobalFree(lpDataWide);
+          iSrcEncoding = -1;
+          iWeakSrcEncoding = -1;
+          return FALSE;
+        }
 
         cbData = WideCharToMultiByte(CP_UTF8,0,lpDataWide,cbDataWide,lpData,(int)GlobalSize(lpData),NULL,NULL);
         GlobalFree(lpDataWide);
@@ -1490,8 +1574,19 @@ BOOL EditSaveFile(
     EditStripTrailingBlanks(hwnd,TRUE);
 
   // get text
-  cbData = (int)SendMessage(hwnd,SCI_GETLENGTH,0,0);
-  lpData = GlobalAlloc(GPTR,cbData + 1);
+  Sci_Position documentLength = (Sci_Position)SendMessage(hwnd,SCI_GETLENGTH,0,0);
+  if (documentLength < 0 || documentLength > (Sci_Position)(MAXDWORD - 16)) {
+    CloseHandle(hFile);
+    dwLastIOError = ERROR_NOT_ENOUGH_MEMORY;
+    return FALSE;
+  }
+  cbData = (DWORD)documentLength;
+  lpData = GlobalAlloc(GPTR,(SIZE_T)cbData + 1);
+  if (lpData == NULL) {
+    CloseHandle(hFile);
+    dwLastIOError = GetLastError();
+    return FALSE;
+  }
   SendMessage(hwnd,SCI_GETTEXT,GlobalSize(lpData),(LPARAM)lpData);
 
   if (cbData == 0) {
@@ -1532,14 +1627,34 @@ BOOL EditSaveFile(
 
       SetEndOfFile(hFile);
 
-      lpDataWide = GlobalAlloc(GPTR,cbData * 2 + 16);
+      if (cbData > (DWORD)((MAXDWORD - 16) / 2)) {
+        GlobalFree(lpData);
+        CloseHandle(hFile);
+        dwLastIOError = ERROR_NOT_ENOUGH_MEMORY;
+        return FALSE;
+      }
+      lpDataWide = GlobalAlloc(GPTR,(SIZE_T)cbData * 2 + 16);
+      if (lpDataWide == NULL) {
+        GlobalFree(lpData);
+        CloseHandle(hFile);
+        dwLastIOError = GetLastError();
+        return FALSE;
+      }
       cbDataWide = MultiByteToWideChar(CP_UTF8,0,lpData,cbData,lpDataWide,(int)GlobalSize(lpDataWide)/sizeof(WCHAR));
 
       if (mEncoding[iEncoding].uFlags & NCP_UNICODE_BOM) {
+        BOOL bBomWritten;
         if (mEncoding[iEncoding].uFlags & NCP_UNICODE_REVERSE)
-          WriteFile(hFile,(LPCVOID)"\xFE\xFF",2,&dwBytesWritten,NULL);
+          bBomWritten = WriteFile(hFile,(LPCVOID)"\xFE\xFF",2,&dwBytesWritten,NULL);
         else
-          WriteFile(hFile,(LPCVOID)"\xFF\xFE",2,&dwBytesWritten,NULL);
+          bBomWritten = WriteFile(hFile,(LPCVOID)"\xFF\xFE",2,&dwBytesWritten,NULL);
+        if (!bBomWritten) {
+          dwLastIOError = GetLastError();
+          GlobalFree(lpDataWide);
+          GlobalFree(lpData);
+          CloseHandle(hFile);
+          return FALSE;
+        }
       }
 
       if (mEncoding[iEncoding].uFlags & NCP_UNICODE_REVERSE)
@@ -1556,8 +1671,14 @@ BOOL EditSaveFile(
     {
       SetEndOfFile(hFile);
 
-      if (mEncoding[iEncoding].uFlags & NCP_UTF8_SIGN)
-        WriteFile(hFile,(LPCVOID)"\xEF\xBB\xBF",3,&dwBytesWritten,NULL);
+      if (mEncoding[iEncoding].uFlags & NCP_UTF8_SIGN) {
+        if (!WriteFile(hFile,(LPCVOID)"\xEF\xBB\xBF",3,&dwBytesWritten,NULL)) {
+          dwLastIOError = GetLastError();
+          GlobalFree(lpData);
+          CloseHandle(hFile);
+          return FALSE;
+        }
+      }
 
       bWriteSuccess = WriteFile(hFile,lpData,cbData,&dwBytesWritten,NULL);
       dwLastIOError = GetLastError();
@@ -1570,13 +1691,31 @@ BOOL EditSaveFile(
       BOOL bCancelDataLoss = FALSE;
       UINT uCodePage = mEncoding[iEncoding].uCodePage;
 
-      LPWSTR lpDataWide = GlobalAlloc(GPTR,cbData * 2 + 16);
+      if (cbData > (DWORD)((MAXDWORD - 16) / 2)) {
+        GlobalFree(lpData);
+        CloseHandle(hFile);
+        dwLastIOError = ERROR_NOT_ENOUGH_MEMORY;
+        return FALSE;
+      }
+      LPWSTR lpDataWide = GlobalAlloc(GPTR,(SIZE_T)cbData * 2 + 16);
+      if (lpDataWide == NULL) {
+        GlobalFree(lpData);
+        CloseHandle(hFile);
+        dwLastIOError = GetLastError();
+        return FALSE;
+      }
       int    cbDataWide = MultiByteToWideChar(CP_UTF8,0,lpData,cbData,lpDataWide,(int)GlobalSize(lpDataWide)/sizeof(WCHAR));
 
       // Special cases: 42, 50220, 50221, 50222, 50225, 50227, 50229, 54936, 57002-11, 65000, 65001
       if (uCodePage == CP_UTF7 || uCodePage == 54936) {
         GlobalFree(lpData);
         lpData = GlobalAlloc(GPTR,GlobalSize(lpDataWide)*2);
+        if (lpData == NULL) {
+          GlobalFree(lpDataWide);
+          CloseHandle(hFile);
+          dwLastIOError = GetLastError();
+          return FALSE;
+        }
       }
       else
         ZeroMemory(lpData,GlobalSize(lpData));
@@ -1669,11 +1808,11 @@ void EditInvertCase(HWND hwnd)
 
       for (i = 0; i < cchTextW; i++) {
         if (IsCharUpperW(pszTextW[i])) {
-          pszTextW[i] = LOWORD(CharLowerW((LPWSTR)(LONG_PTR)MAKELONG(pszTextW[i],0)));
+          pszTextW[i] = EditLowerWideChar(pszTextW[i]);
           bChanged = TRUE;
         }
         else if (IsCharLowerW(pszTextW[i])) {
-          pszTextW[i] = LOWORD(CharUpperW((LPWSTR)(LONG_PTR)MAKELONG(pszTextW[i],0)));
+          pszTextW[i] = EditUpperWideChar(pszTextW[i]);
           bChanged = TRUE;
         }
       }
@@ -1778,7 +1917,7 @@ void EditTitleCase(HWND hwnd)
               {
                 if (IsCharLowerW(pszTextW[i]))
                 {
-                  pszTextW[i] = LOWORD(CharUpperW((LPWSTR)(LONG_PTR)MAKELONG(pszTextW[i],0)));
+                  pszTextW[i] = EditUpperWideChar(pszTextW[i]);
                   bChanged = TRUE;
                 }
               }
@@ -1786,7 +1925,7 @@ void EditTitleCase(HWND hwnd)
               {
                 if (IsCharUpperW(pszTextW[i]))
                 {
-                  pszTextW[i] = LOWORD(CharLowerW((LPWSTR)(LONG_PTR)MAKELONG(pszTextW[i],0)));
+                  pszTextW[i] = EditLowerWideChar(pszTextW[i]);
                   bChanged = TRUE;
                 }
               }
@@ -1804,13 +1943,13 @@ void EditTitleCase(HWND hwnd)
           else {
             if (bNewWord) {
               if (IsCharLowerW(pszTextW[i])) {
-                pszTextW[i] = LOWORD(CharUpperW((LPWSTR)(LONG_PTR)MAKELONG(pszTextW[i],0)));
+                pszTextW[i] = EditUpperWideChar(pszTextW[i]);
                 bChanged = TRUE;
               }
             }
             else {
               if (IsCharUpperW(pszTextW[i])) {
-                pszTextW[i] = LOWORD(CharLowerW((LPWSTR)(LONG_PTR)MAKELONG(pszTextW[i],0)));
+                pszTextW[i] = EditLowerWideChar(pszTextW[i]);
                 bChanged = TRUE;
               }
             }
@@ -1889,14 +2028,14 @@ void EditSentenceCase(HWND hwnd)
           if (IsCharAlphaNumericW(pszTextW[i])) {
             if (bNewSentence) {
               if (IsCharLowerW(pszTextW[i])) {
-                pszTextW[i] = LOWORD(CharUpperW((LPWSTR)(LONG_PTR)MAKELONG(pszTextW[i],0)));
+                pszTextW[i] = EditUpperWideChar(pszTextW[i]);
                 bChanged = TRUE;
               }
               bNewSentence = FALSE;
             }
             else {
               if (IsCharUpperW(pszTextW[i])) {
-                pszTextW[i] = LOWORD(CharLowerW((LPWSTR)(LONG_PTR)MAKELONG(pszTextW[i],0)));
+                pszTextW[i] = EditLowerWideChar(pszTextW[i]);
                 bChanged = TRUE;
               }
             }
@@ -2665,6 +2804,10 @@ void EditMoveUp(HWND hwnd)
 
       cLine = (int)SendMessage(hwnd,SCI_GETLINE,(WPARAM)iLineSrc,0);
       pLine = LocalAlloc(LPTR,cLine+1);
+      if (pLine == NULL) {
+        SendMessage(hwnd,SCI_ENDUNDOACTION,0,0);
+        return;
+      }
       SendMessage(hwnd,SCI_GETLINE,(WPARAM)iLineSrc,(LPARAM)pLine);
 
       iLineSrcStart = (int)SendMessage(hwnd,SCI_POSITIONFROMLINE,(WPARAM)iLineSrc,0);
@@ -2772,6 +2915,7 @@ void EditMoveDown(HWND hwnd)
       BOOL bLastLine = (iLineSrc == SendMessage(hwnd,SCI_GETLINECOUNT,0,0) -1);
 
       if (bLastLine &&
+        iLineSrc > 0 &&
         (SendMessage(hwnd,SCI_GETLINEENDPOSITION,(WPARAM)iLineSrc,0) -
         SendMessage(hwnd,SCI_POSITIONFROMLINE,(WPARAM)iLineSrc,0) == 0) &&
         (SendMessage(hwnd,SCI_GETLINEENDPOSITION,(WPARAM)iLineSrc-1,0) -
@@ -2792,6 +2936,10 @@ void EditMoveDown(HWND hwnd)
 
       cLine = (int)SendMessage(hwnd,SCI_GETLINE,(WPARAM)iLineSrc,0);
       pLine = LocalAlloc(LPTR,cLine+3);
+      if (pLine == NULL) {
+        SendMessage(hwnd,SCI_ENDUNDOACTION,0,0);
+        return;
+      }
       SendMessage(hwnd,SCI_GETLINE,(WPARAM)iLineSrc,(LPARAM)pLine);
 
       iLineSrcStart = (int)SendMessage(hwnd,SCI_POSITIONFROMLINE,(WPARAM)iLineSrc,0);
@@ -4505,6 +4653,11 @@ void EditSortLines(HWND hwnd,int iSortFlags)
     EditPadWithSpaces(hwnd,!(iSortFlags & SORT_SHUFFLE),TRUE);
 
   pLines = LocalAlloc(LPTR,sizeof(SORTLINE) * iLineCount);
+  if (pLines == NULL) {
+    SendMessage(hwnd,SCI_ENDUNDOACTION,0,0);
+    return;
+  }
+  ZeroMemory(pLines,sizeof(SORTLINE) * iLineCount);
   i = 0;
   for (iLine = iLineStart; iLine <= iLineEnd; iLine++) {
 
@@ -4513,6 +4666,15 @@ void EditSortLines(HWND hwnd,int iSortFlags)
     int cchm = (int)SendMessage(hwnd,SCI_GETLINE,(WPARAM)iLine,0);
 
     pmsz = LocalAlloc(LPTR,cchm+1);
+    if (pmsz == NULL) {
+      for (int cleanup = 0; cleanup < i; cleanup++) {
+        if (pLines[cleanup].pwszLine)
+          LocalFree(pLines[cleanup].pwszLine);
+      }
+      LocalFree(pLines);
+      SendMessage(hwnd,SCI_ENDUNDOACTION,0,0);
+      return;
+    }
     SendMessage(hwnd,SCI_GETLINE,(WPARAM)iLine,(LPARAM)pmsz);
     StrTrimA(pmsz,"\r\n");
     cchTotal += cchm;
@@ -4522,6 +4684,16 @@ void EditSortLines(HWND hwnd,int iSortFlags)
     if (cchw > 0) {
       UINT col = 0, tabs = iTabWidth;
       pLines[i].pwszLine = LocalAlloc(LPTR,sizeof(WCHAR) * (cchw +1));
+      if (pLines[i].pwszLine == NULL) {
+        LocalFree(pmsz);
+        for (int cleanup = 0; cleanup < i; cleanup++) {
+          if (pLines[cleanup].pwszLine)
+            LocalFree(pLines[cleanup].pwszLine);
+        }
+        LocalFree(pLines);
+        SendMessage(hwnd,SCI_ENDUNDOACTION,0,0);
+        return;
+      }
       MultiByteToWideChar(uCodePage,0,pmsz,-1,pLines[i].pwszLine,(int)LocalSize(pLines[i].pwszLine)/sizeof(WCHAR));
       pLines[i].pwszSortEntry = pLines[i].pwszLine;
       if (iSortFlags & SORT_COLUMN) {
@@ -4581,6 +4753,19 @@ void EditSortLines(HWND hwnd,int iSortFlags)
 
   pmszResult = LocalAlloc(LPTR,cchTotal + 2*iLineCount +1);
   pmszBuf    = LocalAlloc(LPTR,ichlMax +1);
+  if (pmszResult == NULL || pmszBuf == NULL) {
+    if (pmszResult)
+      LocalFree(pmszResult);
+    if (pmszBuf)
+      LocalFree(pmszBuf);
+    for (i = 0; i < iLineCount; i++) {
+      if (pLines[i].pwszLine)
+        LocalFree(pLines[i].pwszLine);
+    }
+    LocalFree(pLines);
+    SendMessage(hwnd,SCI_ENDUNDOACTION,0,0);
+    return;
+  }
 
   for (i = 0; i < iLineCount; i++) {
     BOOL bDropLine = FALSE;

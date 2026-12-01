@@ -20,7 +20,9 @@
 *
 ******************************************************************************/
 #if !defined(_WIN32_WINNT)
-#define _WIN32_WINNT 0x501
+#define WINVER 0x0601
+#define _WIN32_WINNT 0x0601
+#define NTDDI_VERSION 0x06010000
 #endif
 #include <windows.h>
 #include <shlobj.h>
@@ -594,6 +596,8 @@ void ResizeDlg_Init(HWND hwnd,int cxFrame,int cyFrame,int nIdGrip)
   WCHAR wch[64];
   int cGrip;
   RESIZEDLG *pm = LocalAlloc(LPTR,sizeof(RESIZEDLG));
+  if (pm == NULL)
+    return;
 
   GetClientRect(hwnd,&rc);
   pm->cxClient = rc.right - rc.left;
@@ -924,6 +928,8 @@ int FormatString(LPWSTR lpOutput,int nOutput,UINT uIdFormat,...)
 {
 
   WCHAR *p = LocalAlloc(LPTR,sizeof(WCHAR)*nOutput);
+  if (p == NULL)
+    return 0;
 
   if (GetString(uIdFormat,p,nOutput))
     wvsprintf(lpOutput,p,(LPVOID)((PUINT_PTR)&uIdFormat+1));
@@ -1609,6 +1615,8 @@ UINT CodePageFromCharSet(UINT uCharSet)
 LPMRULIST MRU_Create(LPCWSTR pszRegKey,int iFlags,int iSize) {
 
   LPMRULIST pmru = LocalAlloc(LPTR,sizeof(MRULIST));
+  if (pmru == NULL)
+    return NULL;
   ZeroMemory(pmru,sizeof(MRULIST));
   lstrcpyn(pmru->szRegKey,pszRegKey,COUNTOF(pmru->szRegKey));
   pmru->iFlags = iFlags;
@@ -1761,6 +1769,8 @@ BOOL MRU_Load(LPMRULIST pmru) {
   WCHAR tchName[32];
   WCHAR tchItem[1024];
   WCHAR *pIniSection = LocalAlloc(LPTR,sizeof(WCHAR)*32*1024);
+  if (pIniSection == NULL)
+    return FALSE;
 
   MRU_Empty(pmru);
   LoadIniSection(pmru->szRegKey,pIniSection,(int)LocalSize(pIniSection)/sizeof(WCHAR));
@@ -1787,6 +1797,8 @@ BOOL MRU_Save(LPMRULIST pmru) {
   int i;
   WCHAR tchName[32];
   WCHAR *pIniSection = LocalAlloc(LPTR,sizeof(WCHAR)*32*1024);
+  if (pIniSection == NULL)
+    return FALSE;
 
   //IniDeleteSection(pmru->szRegKey);
 
@@ -1962,7 +1974,13 @@ DLGTEMPLATE* LoadThemedDialogTemplate(LPCTSTR lpDialogTemplateID,HINSTANCE hInst
     return(NULL);
 
   hRsrcMem = LoadResource(hInstance,hRsrc);
+  if (hRsrcMem == NULL)
+    return(NULL);
   pRsrcMem = (DLGTEMPLATE*)LockResource(hRsrcMem);
+  if (pRsrcMem == NULL) {
+    FreeResource(hRsrcMem);
+    return(NULL);
+  }
   dwTemplateSize = (UINT)SizeofResource(hInstance,hRsrc);
 
   if ((dwTemplateSize == 0) ||
@@ -2021,6 +2039,8 @@ INT_PTR ThemedDialogBoxParam(
   DLGTEMPLATE *pDlgTemplate;
 
   pDlgTemplate = LoadThemedDialogTemplate(lpTemplate,hInstance);
+  if (pDlgTemplate == NULL)
+    return(-1);
   ret = DialogBoxIndirectParam(hInstance,pDlgTemplate,hWndParent,lpDialogFunc,dwInitParam);
   if (pDlgTemplate)
     LocalFree(pDlgTemplate);
@@ -2039,6 +2059,8 @@ HWND CreateThemedDialogParam(
   DLGTEMPLATE *pDlgTemplate;
 
   pDlgTemplate = LoadThemedDialogTemplate(lpTemplate,hInstance);
+  if (pDlgTemplate == NULL)
+    return(NULL);
   hwnd = CreateDialogIndirectParam(hInstance,pDlgTemplate,hWndParent,lpDialogFunc,dwInitParam);
   if (pDlgTemplate)
     LocalFree(pDlgTemplate);

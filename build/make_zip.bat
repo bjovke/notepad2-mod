@@ -141,11 +141,11 @@ FOR /F "tokens=3,4 delims= " %%K IN (
 FOR /F "tokens=3,4 delims= " %%K IN (
   'FINDSTR /I /L /C:"define VERSION_MINOR" "..\src\Version.h"') DO (SET "VerMinor=%%K")
 FOR /F "tokens=3,4 delims= " %%K IN (
-  'FINDSTR /I /L /C:"define VERSION_BUILD" "..\src\Version.h"') DO (SET "VerBuild=%%K")
+  'FINDSTR /I /L /C:"define VERSION_PATCH" "..\src\Version.h"') DO (SET "VerPatch=%%K")
 FOR /F "tokens=3,4 delims= " %%K IN (
   'FINDSTR /I /L /C:"define VERSION_REV " "..\src\VersionRev.h"') DO (SET "VerRev=%%K")
 
-SET NP2_VER=%VerMajor%.%VerMinor%.%VerBuild%.%VerRev%
+SET NP2_VER=%VerMajor%.%VerMinor%.%VerPatch%.%VerRev%
 EXIT /B
 
 

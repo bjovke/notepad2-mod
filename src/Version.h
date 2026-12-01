@@ -31,12 +31,11 @@
 
 #define VERSION_MAJOR   4
 #define VERSION_MINOR   3
-#define VERSION_BUILD   0
-
+#define VERSION_PATCH   1
 #define MY_APPNAME                   L"Notepad2-mod"
-#define VERSION_FILEVERSION_NUM      VERSION_MAJOR,VERSION_MINOR,VERSION_BUILD,VERSION_REV
+#define VERSION_FILEVERSION_NUM      VERSION_MAJOR,VERSION_MINOR,VERSION_PATCH,VERSION_REV
 #define VERSION_FILEVERSION          STRINGIFY(VERSION_MAJOR) "." STRINGIFY(VERSION_MINOR) "." \
-                                     STRINGIFY(VERSION_BUILD) "." STRINGIFY(VERSION_REV)
+                                     STRINGIFY(VERSION_PATCH) "." STRINGIFY(VERSION_REV)
 #define VERSION_LEGALCOPYRIGHT_SHORT L"Copyright \u00A9 2004-2026"
 #define VERSION_LEGALCOPYRIGHT_LONG  L"\u00A9 Florian Balmer 2004-2026"
 #define VERSION_AUTHORNAME           L"Florian Balmer"
@@ -47,11 +46,11 @@
 
 #if defined(_WIN64)
    #define VERSION_FILEVERSION_LONG  L"Notepad2-mod (64-bit) " STRINGIFY(VERSION_MAJOR) L"." \
-                                     STRINGIFY(VERSION_MINOR) L"." STRINGIFY(VERSION_BUILD)  \
+                                     STRINGIFY(VERSION_MINOR) L"." STRINGIFY(VERSION_PATCH)  \
                                      L" r" STRINGIFY(VERSION_REV) L" (" VERSION_HASH L")"
 #else
    #define VERSION_FILEVERSION_LONG  L"Notepad2-mod " STRINGIFY(VERSION_MAJOR) L"."         \
-                                     STRINGIFY(VERSION_MINOR) L"." STRINGIFY(VERSION_BUILD) \
+                                     STRINGIFY(VERSION_MINOR) L"." STRINGIFY(VERSION_PATCH) \
                                      L" r" STRINGIFY(VERSION_REV) L" (" VERSION_HASH L")"
 #endif
 
@@ -62,7 +61,7 @@
                                     STRINGIFY(_MSC_VER) L", build " \
                                     STRINGIFY(_MSC_FULL_VER) L")"
     #elif _MSC_VER >= 1930
-        #define VERSION_COMPILER    L"Visual Studio 2022 (MSVC " \
+        #define VERSION_COMPILER    L"Visual Studio 2026 - v143 (MSVC " \
                                     STRINGIFY(_MSC_VER) L", build " \
                                     STRINGIFY(_MSC_FULL_VER) L")"
     #elif _MSC_VER >= 1920
