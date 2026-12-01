@@ -19,6 +19,7 @@
 * Improved support for NFO ANSI art
 * Support for replacing Windows Notepad using a clean, unintrusive registry-based method
 * Other various minor changes and tweaks
+* UTF-8 without a BOM is the default encoding
 
 ## Supported Operating Systems:
 

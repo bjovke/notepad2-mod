@@ -5716,7 +5716,7 @@ void LoadSettings()
   bViewEOLs = IniSectionGetInt(pIniSection,L"ViewEOLs",0);
   if (bViewEOLs) bViewEOLs = 1;
 
-  iDefaultEncoding = IniSectionGetInt(pIniSection,L"DefaultEncoding",0);
+  iDefaultEncoding = IniSectionGetInt(pIniSection,L"DefaultEncoding",3);
   iDefaultEncoding = Encoding_MapIniSetting(TRUE,iDefaultEncoding);
   if (!Encoding_IsValid(iDefaultEncoding)) iDefaultEncoding = CPI_UTF8;
 

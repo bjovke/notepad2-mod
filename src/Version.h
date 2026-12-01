@@ -55,30 +55,19 @@
 #endif
 
 // Compiler specific
-#if defined(_MSC_VER) && defined(_MSC_FULL_VER)
+#if defined(_MSC_VER)
     #if _MSC_VER >= 1950
-        #define VERSION_COMPILER    L"Visual Studio 2026 (MSVC " \
-                                    STRINGIFY(_MSC_VER) L", build " \
-                                    STRINGIFY(_MSC_FULL_VER) L")"
+        #define VERSION_COMPILER    L"Visual Studio 2026 (v145)"
     #elif _MSC_VER >= 1930
-        #define VERSION_COMPILER    L"Visual Studio 2026 - v143 (MSVC " \
-                                    STRINGIFY(_MSC_VER) L", build " \
-                                    STRINGIFY(_MSC_FULL_VER) L")"
+        #define VERSION_COMPILER    L"Visual Studio 2026 (v143)"
     #elif _MSC_VER >= 1920
-        #define VERSION_COMPILER    L"Visual Studio 2019 (MSVC " \
-                                    STRINGIFY(_MSC_VER) L", build " \
-                                    STRINGIFY(_MSC_FULL_VER) L")"
+        #define VERSION_COMPILER    L"Visual Studio 2019"
     #elif _MSC_VER >= 1910
-        #define VERSION_COMPILER    L"Visual Studio 2017 (MSVC " \
-                                    STRINGIFY(_MSC_VER) L", build " \
-                                    STRINGIFY(_MSC_FULL_VER) L")"
+        #define VERSION_COMPILER    L"Visual Studio 2017"
     #elif _MSC_VER >= 1900
-        #define VERSION_COMPILER    L"Visual Studio 2015 (MSVC " \
-                                    STRINGIFY(_MSC_VER) L", build " \
-                                    STRINGIFY(_MSC_FULL_VER) L")"
+        #define VERSION_COMPILER    L"Visual Studio 2015"
     #else
-        #define VERSION_COMPILER    L"MSVC " STRINGIFY(_MSC_VER) \
-                                    L", build " STRINGIFY(_MSC_FULL_VER)
+        #define VERSION_COMPILER    L"MSVC " STRINGIFY(_MSC_VER)
     #endif
 #else
     #define VERSION_COMPILER        L"(Unknown compiler)"

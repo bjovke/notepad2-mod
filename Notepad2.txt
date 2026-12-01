@@ -37,6 +37,7 @@ Features
     TOML, Troff/Manpage, Dart, Zig, Nix, SINEX and ANSI Escape Sequences
   - Drag & drop text editing inside and outside Notepad2
   - Basic regular expression search and replace
+  - UTF-8 without a BOM is the default encoding for new and 7-bit ASCII files
   - Useful word, line and block editing shortcuts
   - Rectangular selection (Alt+Mouse)
   - Brace matching, auto indent, long line marker, zoom functions

@@ -1327,7 +1327,7 @@ BOOL EditLoadFile(
   }
 
   if (!Encoding_IsValid(iDefaultEncoding))
-    iDefaultEncoding = CPI_DEFAULT;
+    iDefaultEncoding = CPI_UTF8;
 
   _iDefaultEncoding = (bPreferOEM) ? g_DOSEncoding : iDefaultEncoding;
   if (iWeakSrcEncoding != -1 && Encoding_IsValid(iWeakSrcEncoding))
