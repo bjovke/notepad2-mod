@@ -5,7 +5,7 @@
 =   Notepad2 - light-weight Scintilla-based text editor for Windows   =
 =                                                                     =
 =                                                                     =
-=                                                   Notepad2 4.3.1   =
+=                                                   Notepad2 4.3.2   =
 =                                      (c) Florian Balmer 2004-2026   =
 =                                       http://www.flos-freeware.ch   =
 =                                                                     =
@@ -15,7 +15,7 @@
 
 The Notepad2 Source Code
 
-  This package contains the full source code of Notepad2 4.3.1 for
+  This package contains the full source code of Notepad2 4.3.2 for
   Windows. Visual Studio 2026 project files use the v143 platform
   toolset (MSVC 14.44.35207) and C++17.
   The build uses the Windows 11 SDK 10.0.26100.0 and targets Windows 7
@@ -28,7 +28,7 @@ The Notepad2 Source Code
 
 Rebuilding from the Source Code
 
-  Notepad2 4.3.1 uses Scintilla 5.6.9 and Lexilla 5.5.5 [1].
+  Notepad2 4.3.2 uses Scintilla 5.6.9 and Lexilla 5.5.5 [1].
 
   [1] http://www.scintilla.org
 

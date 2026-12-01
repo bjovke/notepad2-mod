@@ -5,7 +5,7 @@
 =   Notepad2 - light-weight Scintilla-based text editor for Windows   =
 =                                                                     =
 =                                                                     =
-=                                                   Notepad2 4.3.1    =
+=                                                   Notepad2 4.3.2    =
 =                                      (c) Florian Balmer 2004-2026   =
 =                                       http://www.flos-freeware.ch   =
 =                                                                     =
@@ -45,7 +45,7 @@ Features
   - Mostly adjustable
 
 
-New in Version 4.3.1 (unreleased)
+New in Version 4.3.2 (released December 01, 2026)
 
   - Upgraded Scintilla to 5.6.9.
   - Migrated the lexer system to the Lexilla 5.5.5 static library.
@@ -54,6 +54,10 @@ New in Version 4.3.1 (unreleased)
     Troff/Manpage, Dart, Zig, Nix, SINEX and ANSI Escape Sequences.
   - Retained the custom AutoHotkey lexer.
   - Updated the build toolchain to Visual Studio 2026, v143, and C++17.
+  - Added Windows 11 SDK 10.0.26100.0 support and Windows 7 SP1 compatibility.
+  - Replaced deprecated GetVersion usage with RtlGetVersion.
+  - Addressed 25 code-analysis findings across Win32, memory, bounds,
+    error-handling, threading, clipboard and architecture-sensitive code.
   - Fixed the About dialog compiler and copyright information.
   - Updated copyright and build documentation to 2026.
   - Added AMD64 installer support with Inno Setup 6.
